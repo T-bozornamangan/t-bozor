@@ -79,11 +79,37 @@ td.n,th.n{text-align:right}
 .hint{font-size:13px;color:var(--mute);margin:4px 0 0}
 .tot td{font-weight:700;border-top:2px solid var(--ink);background:#f4f7f5}
 .sub{font-size:12px;color:var(--mute)}
+#kirishEkran{position:fixed;inset:0;background:var(--ink);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+#kirishEkran .quti{background:#fff;border-radius:14px;padding:24px;width:100%;max-width:380px}
+#kirishEkran h2{margin-top:0}
+#kirishEkran .qator{margin-bottom:12px}
+#kirishXato{color:#a8402f;font-size:14px;min-height:20px;margin:8px 0 0}
+body.rol-sotuvchi .maxfiy{display:none!important}
+body.rol-sotuvchi button.x:not(.ed){display:none!important}
+.kimlik{color:#cfe0d6;font-size:13px}
+.kimlik b{color:#fff}
 @media(max-width:640px){main{padding:12px}.card{padding:12px}}
 @media print{nav,.kurspanel,.no-print,button{display:none!important}section{display:block!important}}
 </style>
 </head>
 <body>
+<div id="kirishEkran">
+  <div class="quti">
+    <h2 id="kirishSarlavha">Kirish</h2>
+    <div id="kirishBirinchi" style="display:none">
+      <p class="hint" style="margin-bottom:12px">Birinchi ishga tushirish. Agar server allaqachon sozlangan bo'lsa, avval server manzilini qo'ying — foydalanuvchilar o'sha yerdan keladi.</p>
+      <div class="qator"><label>Server manzili (ixtiyoriy)</label><input id="kirishSinx" placeholder="https://script.google.com/.../exec"></div>
+      <div class="qator"><label>Maxfiy kalit (bo'lsa)</label><input id="kirishKalit"></div>
+      <div class="qator"><button class="ghost btn" onclick="kirishSinxSina()">Serverdan yuklash</button></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+    </div>
+    <div class="qator"><label>Login</label><input id="kirishLogin" autocomplete="username"></div>
+    <div class="qator"><label>Parol</label><input id="kirishParol" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')kirish()"></div>
+    <button class="btn" id="kirishTugma" onclick="kirish()" style="width:100%">Kirish</button>
+    <p id="kirishXato"></p>
+  </div>
+</div>
+
 <header><div class="wrap">
   <h1>Ombor va savdo hisobi</h1>
   <p>Hisob dollarda yuritiladi · so'mdagi to'lovlar kurs bo'yicha o'giriladi</p>
@@ -97,6 +123,8 @@ td.n,th.n{text-align:right}
   <span class="sp" style="flex:1"></span>
   <small id="sinxBadge"></small>
   <button class="btn" id="ornatBtn" style="display:none;padding:4px 10px;font-size:13px" onclick="ilovaOrnat()">Ilovani o'rnatish</button>
+  <span class="kimlik" id="kimlikYozuv"></span>
+  <button class="btn ghost" onclick="chiqish()" style="padding:4px 10px;font-size:13px">Chiqish</button>
 </div></div>
 
 <nav><div class="wrap">
@@ -108,6 +136,7 @@ td.n,th.n{text-align:right}
   <button data-t="pul">Pul chiqimi</button>
   <button data-t="ombor">Ombor qoldig'i</button>
   <button data-t="hisobot">Hisobot</button>
+  <button data-t="user">Foydalanuvchilar</button>
   <button data-t="zaxira">Zaxira</button>
   <button data-t="sinx">Sinxron</button>
 </div></nav>
@@ -292,12 +321,32 @@ td.n,th.n{text-align:right}
   </div>
 </section>
 
+<section id="user">
+  <h2>Foydalanuvchilar</h2>
+  <div class="card">
+    <div class="grid form">
+      <div><label>Login</label><input id="u_login" autocomplete="off"></div>
+      <div><label>Parol</label><input id="u_parol" type="text" autocomplete="off"></div>
+      <div><label>Huquqi</label><select id="u_rol">
+        <option value="admin">Admin — hammasi</option>
+        <option value="sotuvchi">Sotuvchi — faqat sotuv va qoldiq</option>
+      </select></div>
+      <div><button class="btn" onclick="userQosh()">Qo'shish / parolni yangilash</button></div>
+    </div>
+    <p class="hint">Sotuvchi kirim narxlari, foyda, kassa va hisobotni ko'rmaydi va yozuvlarni o'chira olmaydi.</p>
+  </div>
+  <div class="card">
+    <div class="tbl-wrap"><table id="userTbl"></table></div>
+  </div>
+</section>
+
 <section id="sinx">
   <h2>Bir nechta qurilmadan ishlash</h2>
   <div class="card">
     <p class="msg" id="sinxHolat">Sinxronizatsiya ulanmagan — ma'lumot faqat shu qurilmada.</p>
     <div class="grid form">
       <div style="grid-column:1/-1"><label>Server manzili (Apps Script Web App havolasi)</label><input id="sinxUrl" placeholder="https://script.google.com/macros/s/..../exec"></div>
+      <div><label>Maxfiy kalit (server kodidagi bilan bir xil)</label><input id="sinxKalit" placeholder="bo'sh qoldirsangiz — tekshirilmaydi"></div>
       <div><button class="btn" onclick="sinxSaqla()">Ulash va saqlash</button></div>
       <div><button class="ghost btn" onclick="sinxHozir(false)">Hozir sinxronlash</button></div>
       <div><label>Avtomatik</label><select id="sinxAvto" onchange="sinxAvtoOzgardi()"><option value="ha">Ha — har 25 soniyada</option><option value="yoq">Yo'q — qo'lda</option></select></div>
@@ -316,9 +365,10 @@ td.n,th.n{text-align:right}
 <script>
 /* ---------- ma'lumot ---------- */
 var KEY = "ombor_savdo_v2";
-var S = {p:[],k:[],c:[],s:[],x:[],del:[],set:{kurs:12600,t:0}};
-var TURLAR = ["p","k","c","s","x"];
-var SINX = {url:"", ver:0, ishlayapti:false, oxirgi:"", xato:"", taymer:null, kutish:null};
+var S = {p:[],k:[],c:[],s:[],x:[],u:[],del:[],set:{kurs:12600,t:0}};
+var KIM = null;
+var TURLAR = ["p","k","c","s","x","u"];
+var SINX = {url:"", kalit:"", ver:0, ishlayapti:false, oxirgi:"", xato:"", taymer:null, kutish:null};
 function nowT(){ return Date.now(); }
 var xotira = false;
 
@@ -334,7 +384,7 @@ function saqla(){
 function oqi(){
   try{
     var d = localStorage.getItem(KEY) || localStorage.getItem("ombor_savdo_v1");
-    if(d){ var o = JSON.parse(d); S.p=o.p||[]; S.k=o.k||[]; S.c=o.c||[]; S.s=o.s||[]; S.x=o.x||[]; S.del=o.del||[]; if(o.set&&o.set.kurs) S.set.kurs=o.set.kurs; }
+    if(d){ var o = JSON.parse(d); S.p=o.p||[]; S.k=o.k||[]; S.c=o.c||[]; S.s=o.s||[]; S.x=o.x||[]; S.u=o.u||[]; S.del=o.del||[]; if(o.set&&o.set.kurs) S.set.kurs=o.set.kurs; }
     localStorage.setItem(KEY+"_test","1"); localStorage.removeItem(KEY+"_test"); xotira = true;
   }catch(e){ xotira = false; }
 }
@@ -705,7 +755,7 @@ function renderChiqim(){
   document.getElementById("chiqimTbl").innerHTML = h;
 }
 function renderSotuv(){
-  var h = '<tr><th>Sana</th><th>Tovar</th><th class="n">Miqdor</th><th>To\'lov</th><th class="n">Narx ($)</th><th class="n">Tushum ($)</th><th class="n">Olingan summa</th><th class="n">Foyda ($)</th><th>Mijoz</th><th>Turi</th><th></th></tr>';
+  var h = '<tr><th>Sana</th><th>Tovar</th><th class="n">Miqdor</th><th>To\'lov</th><th class="n">Narx ($)</th><th class="n">Tushum ($)</th><th class="n">Olingan summa</th><th class="n maxfiy">Foyda ($)</th><th>Mijoz</th><th>Turi</th><th></th></tr>';
   var r = S.s.slice().sort(sanaTart), t1 = 0, t2 = 0;
   if(!r.length) h += '<tr><td colspan="11">Sotuv yozuvlari yo\'q.</td></tr>';
   r.forEach(function(x){
@@ -713,14 +763,14 @@ function renderSotuv(){
     var olingan = x.val === "som" ? som(tush*n(x.kurs)) : usd(tush);
     h += '<tr><td>'+esc(x.sana)+'</td><td>'+esc(nomi(x.pid))+'</td><td class="n">'+fmt(x.miq)+'</td><td>'+valPill(x)+
       '</td><td class="n">'+fmt(x.narx)+'</td><td class="n">'+fmt(tush)+'</td><td class="n">'+olingan+
-      '</td><td class="n '+(f>=0?"pos":"neg")+'">'+fmt(f)+'</td><td>'+esc(x.mijoz)+'</td><td>'+esc(x.tolov)+
+      '</td><td class="n maxfiy '+(f>=0?"pos":"neg")+'">'+fmt(f)+'</td><td>'+esc(x.mijoz)+'</td><td>'+esc(x.tolov)+
       '</td><td class="n"><button class="x ed" onclick="tahrirla(\'s\',\''+x.id+'\')" title="Tahrirlash">&#9998;</button><button class="x" onclick="ochir(\'s\',\''+x.id+'\')" title="O\'chirish">&times;</button></td></tr>';
   });
   if(r.length) h += '<tr class="tot"><td colspan="5">Jami</td><td class="n">'+fmt(t1)+'</td><td></td><td class="n">'+fmt(t2)+'</td><td colspan="3"></td></tr>';
   document.getElementById("sotuvTbl").innerHTML = h;
 }
 function renderOmbor(){
-  var h = '<tr><th>Tovar</th><th>Birlik</th><th class="n">Kirim</th><th class="n">Chiqim</th><th class="n">Sotilgan</th><th class="n">Qoldiq</th><th class="n">Tannarx ($)</th><th class="n">Qiymati ($)</th><th class="n">Qiymati (so\'m)</th></tr>';
+  var h = '<tr><th>Tovar</th><th>Birlik</th><th class="n">Kirim</th><th class="n">Chiqim</th><th class="n">Sotilgan</th><th class="n">Qoldiq</th><th class="n maxfiy">Tannarx ($)</th><th class="n maxfiy">Qiymati ($)</th><th class="n maxfiy">Qiymati (so\'m)</th></tr>';
   var jamiQiymat = 0, jamiSotuv = 0;
   S.p.forEach(function(t){
     var ki=0,ch=0,so=0,i;
@@ -730,14 +780,14 @@ function renderOmbor(){
     var qd = ki-ch-so, tn = tannarx(t.id), qiy = qd*tn; jamiQiymat += qiy;
     h += '<tr><td><b>'+esc(t.nom)+'</b></td><td>'+esc(t.bir)+'</td><td class="n">'+fmt(ki)+'</td><td class="n">'+fmt(ch)+
       '</td><td class="n">'+fmt(so)+'</td><td class="n"><span class="pill '+(qd<=t.min?"past":"yaxshi")+'">'+fmt(qd)+
-      '</span></td><td class="n">'+fmt(tn)+'</td><td class="n">'+fmt(qiy)+'</td><td class="n">'+fmt0(qiy*kurs())+'</td></tr>';
+      '</span></td><td class="n maxfiy">'+fmt(tn)+'</td><td class="n maxfiy">'+fmt(qiy)+'</td><td class="n maxfiy">'+fmt0(qiy*kurs())+'</td></tr>';
   });
   if(!S.p.length) h += '<tr><td colspan="9">Tovarlar qo\'shilmagan.</td></tr>';
   else h += '<tr class="tot"><td colspan="7">Ombordagi tovar qiymati</td><td class="n">'+fmt(jamiQiymat)+'</td><td class="n">'+fmt0(jamiQiymat*kurs())+'</td></tr>';
   document.getElementById("omborTbl").innerHTML = h;
   for(var i=0;i<S.s.length;i++) jamiSotuv += n(S.s[i].miq)*n(S.s[i].narx);
   document.getElementById("omborStats").innerHTML =
-    stat("Ombordagi tovar qiymati", usd(jamiQiymat), "s-oltin", som(jamiQiymat*kurs())) +
+    stat("Ombordagi tovar qiymati", usd(jamiQiymat), "s-oltin maxfiy", som(jamiQiymat*kurs())) +
     stat("Tovar turlari", fmt(S.p.length) + " ta", "", "") +
     stat("Umumiy sotuv tushumi", usd(jamiSotuv), "s-sotuv", som(jamiSotuv*kurs()));
 }
@@ -811,13 +861,13 @@ function renderDash(){
   S.p.forEach(function(t){ qiymat += qoldiq(t.id)*tannarx(t.id); });
   document.getElementById("dashStats").innerHTML =
     stat("Bugungi tushum", usd(bugungi.tushum), "s-sotuv", som(bugungi.tushum*kurs())) +
-    stat("Bugungi sof foyda", usd(bugungi.sof), "s-oltin", som(bugungi.sof*kurs())) +
+    stat("Bugungi sof foyda", usd(bugungi.sof), "s-oltin maxfiy", som(bugungi.sof*kurs())) +
     stat("Shu oydagi tushum", usd(oylik.tushum), "s-sotuv", som(oylik.tushum*kurs())) +
-    stat("Shu oydagi sof foyda", usd(oylik.sof), "s-oltin", som(oylik.sof*kurs())) +
-    stat("Ombordagi tovar qiymati", usd(qiymat), "s-kirim", som(qiymat*kurs())) +
+    stat("Shu oydagi sof foyda", usd(oylik.sof), "s-oltin maxfiy", som(oylik.sof*kurs())) +
+    stat("Ombordagi tovar qiymati", usd(qiymat), "s-kirim maxfiy", som(qiymat*kurs())) +
     stat("Shu oyda so'mda tushgan", som(oylik.somNaqd), "", "dollarda: " + usd(oylik.tushum - oylik.usdNaqd)) +
-    stat("Kassadagi pul (dollarda)", usd(kassa("","").jamiUsd), "s-oltin", usd(kassa("","").qUsd) + " + " + som(kassa("","").qSom)) +
-    stat("Shu oydagi xarajat", usd(oylik.xarajat), "s-chiqim", som(oylik.xarajat*kurs()));
+    stat("Kassadagi pul (dollarda)", usd(kassa("","").jamiUsd), "s-oltin maxfiy", usd(kassa("","").qUsd) + " + " + som(kassa("","").qSom)) +
+    stat("Shu oydagi xarajat", usd(oylik.xarajat), "s-chiqim maxfiy", som(oylik.xarajat*kurs()));
   var kam = S.p.filter(function(t){ return qoldiq(t.id) <= n(t.min); });
   var qarz = S.s.filter(function(x){ return x.tolov === "Qarz"; });
   var qsum = 0; qarz.forEach(function(x){ qsum += n(x.miq)*n(x.narx); });
@@ -842,7 +892,145 @@ function renderDash(){
   });
   document.getElementById("oxirgi").innerHTML = t;
 }
-function hammasi(){ selectlarniToldir(); renderTovar(); renderKirim(); renderChiqim(); renderSotuv(); renderPul(); renderOmbor(); renderHisobot(); renderDash(); }
+function hammasi(){ selectlarniToldir(); renderTovar(); renderKirim(); renderChiqim(); renderSotuv(); renderPul(); renderUser(); renderOmbor(); renderHisobot(); renderDash(); }
+
+/* ---------- kirish va foydalanuvchilar ---------- */
+function xesh(matn){
+  if(window.crypto && crypto.subtle && crypto.subtle.digest){
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(matn)).then(function(b){
+      return Array.prototype.map.call(new Uint8Array(b), function(z){ return ("0"+z.toString(16)).slice(-2); }).join("");
+    });
+  }
+  var h = 5381;
+  for(var i=0;i<matn.length;i++) h = ((h*33) ^ matn.charCodeAt(i)) >>> 0;
+  return Promise.resolve("z" + h.toString(16));
+}
+function tuz(login, parol){ return xesh(String(login).toLowerCase() + "::" + parol + "::ombor2026"); }
+function userTop(login){
+  var l = String(login||"").trim().toLowerCase();
+  for(var i=0;i<S.u.length;i++) if(String(S.u[i].login).toLowerCase() === l) return S.u[i];
+  return null;
+}
+function sessiyaYoz(u){
+  KIM = {login:u.login, rol:u.rol};
+  try{ localStorage.setItem("ombor_sessiya", JSON.stringify({login:u.login, rol:u.rol, t:nowT()})); }catch(e){}
+}
+function sessiyaOqi(){
+  try{
+    var s = JSON.parse(localStorage.getItem("ombor_sessiya") || "null");
+    if(!s || nowT() - n(s.t) > 12*3600*1000) return null;
+    return s;
+  }catch(e){ return null; }
+}
+function chiqish(){
+  try{ localStorage.removeItem("ombor_sessiya"); }catch(e){}
+  KIM = null; kirishHolat();
+}
+function rolQoll(){
+  document.body.classList.toggle("rol-sotuvchi", !!(KIM && KIM.rol === "sotuvchi"));
+  var yopiq = ["kirim","chiqim","pul","hisobot","zaxira","sinx","user"];
+  document.querySelectorAll("nav button").forEach(function(b){
+    var berk = KIM && KIM.rol === "sotuvchi" && yopiq.indexOf(b.dataset.t) >= 0;
+    b.style.display = berk ? "none" : "";
+    if(berk && b.classList.contains("on")){
+      document.querySelectorAll("nav button").forEach(function(z){ z.classList.remove("on"); });
+      document.querySelectorAll("main section").forEach(function(z){ z.classList.remove("on"); });
+      document.querySelector('nav button[data-t="dash"]').classList.add("on");
+      document.getElementById("dash").classList.add("on");
+    }
+  });
+  document.getElementById("kimlikYozuv").innerHTML = KIM ? ("<b>" + esc(KIM.login) + "</b> · " + (KIM.rol === "admin" ? "admin" : "sotuvchi")) : "";
+}
+function kirishHolat(){
+  var ek = document.getElementById("kirishEkran");
+  var s = sessiyaOqi();
+  if(s && userTop(s.login)){
+    KIM = {login:s.login, rol:(userTop(s.login).rol || s.rol)};
+    ek.style.display = "none"; rolQoll(); hammasi(); return;
+  }
+  KIM = null;
+  ek.style.display = "flex";
+  var birinchi = S.u.length === 0;
+  document.getElementById("kirishBirinchi").style.display = birinchi ? "" : "none";
+  document.getElementById("kirishSarlavha").textContent = birinchi ? "Birinchi foydalanuvchi" : "Kirish";
+  document.getElementById("kirishTugma").textContent = birinchi ? "Yaratish va kirish" : "Kirish";
+  if(birinchi){
+    document.getElementById("kirishSinx").value = SINX.url;
+    document.getElementById("kirishKalit").value = SINX.kalit;
+  }
+}
+function kirishSinxSina(){
+  var u = document.getElementById("kirishSinx").value.trim();
+  if(!u){ alert("Server manzilini yozing."); return; }
+  SINX.url = u; SINX.kalit = document.getElementById("kirishKalit").value.trim();
+  try{ localStorage.setItem("ombor_sinx_url", u); localStorage.setItem("ombor_sinx_kalit", SINX.kalit); }catch(e){}
+  document.getElementById("kirishXato").textContent = "Serverdan yuklanmoqda...";
+  sinxHozir(true);
+  setTimeout(function(){
+    document.getElementById("kirishXato").textContent = S.u.length ? "" : "Serverda foydalanuvchi topilmadi — yangisini yarating.";
+    kirishHolat();
+  }, 3500);
+}
+function kirish(){
+  var l = document.getElementById("kirishLogin").value.trim();
+  var p = document.getElementById("kirishParol").value;
+  var xat = document.getElementById("kirishXato");
+  if(!l || !p){ xat.textContent = "Login va parolni yozing."; return; }
+  if(S.u.length === 0){
+    if(p.length < 4){ xat.textContent = "Parol kamida 4 belgidan iborat bo'lsin."; return; }
+    tuz(l, p).then(function(hx){
+      S.u.push({id:uid(), login:l, xesh:hx, rol:"admin", t:nowT()});
+      sessiyaYoz({login:l, rol:"admin"});
+      document.getElementById("kirishParol").value = "";
+      saqla(); kirishHolat();
+    });
+    return;
+  }
+  var u = userTop(l);
+  if(!u){ xat.textContent = "Bunday foydalanuvchi yo'q."; return; }
+  tuz(u.login, p).then(function(hx){
+    if(hx !== u.xesh){ xat.textContent = "Parol noto'g'ri."; return; }
+    xat.textContent = "";
+    document.getElementById("kirishParol").value = "";
+    sessiyaYoz(u); kirishHolat();
+  });
+}
+function userQosh(){
+  if(!KIM || KIM.rol !== "admin"){ alert("Faqat admin qo'sha oladi."); return; }
+  var l = document.getElementById("u_login").value.trim();
+  var p = document.getElementById("u_parol").value;
+  var r = document.getElementById("u_rol").value;
+  if(!l || p.length < 4){ alert("Login yozing va parolni kamida 4 belgidan qiling."); return; }
+  tuz(l, p).then(function(hx){
+    var bor = userTop(l);
+    if(bor){ bor.xesh = hx; bor.rol = r; bor.t = nowT(); }
+    else S.u.push({id:uid(), login:l, xesh:hx, rol:r, t:nowT()});
+    document.getElementById("u_login").value = ""; document.getElementById("u_parol").value = "";
+    saqla(); hammasi();
+    alert("Saqlandi.");
+  });
+}
+function userOchir(id){
+  if(!KIM || KIM.rol !== "admin") return;
+  var u = topId("u", id);
+  if(!u) return;
+  if(u.login === KIM.login){ alert("O'zingizni o'chira olmaysiz."); return; }
+  if(S.u.filter(function(z){ return z.rol === "admin"; }).length <= 1 && u.rol === "admin"){ alert("Oxirgi adminni o'chirib bo'lmaydi."); return; }
+  if(!confirm("Foydalanuvchi o'chirilsinmi?")) return;
+  S.u = S.u.filter(function(z){ return z.id !== id; });
+  S.del.push({id:id, t:nowT()});
+  saqla(); hammasi();
+}
+function renderUser(){
+  var h = '<tr><th>Login</th><th>Huquqi</th><th></th></tr>';
+  if(!S.u.length) h += '<tr><td colspan="3">Foydalanuvchi yo\'q.</td></tr>';
+  S.u.forEach(function(u){
+    h += '<tr><td><b>'+esc(u.login)+'</b>'+(KIM && u.login===KIM.login ? ' <span class="pill">siz</span>' : '')+
+      '</td><td>'+(u.rol === "admin" ? "Admin" : "Sotuvchi")+
+      '</td><td class="n"><button class="x" onclick="userOchir(\''+u.id+'\')" title="O\'chirish">&times;</button></td></tr>';
+  });
+  document.getElementById("userTbl").innerHTML = h;
+}
 
 /* ---------- sinxronizatsiya ---------- */
 function birlashtir(A, B){
@@ -883,8 +1071,8 @@ function soat(){ var d = new Date(); return String(d.getHours()).padStart(2,"0")
 function sinxSaqla(){
   var u = document.getElementById("sinxUrl").value.trim();
   if(u && u.indexOf("http") !== 0){ alert("Havola https:// bilan boshlanishi kerak."); return; }
-  SINX.url = u; SINX.ver = 0; SINX.xato = "";
-  try{ localStorage.setItem("ombor_sinx_url", u); }catch(e){}
+  SINX.url = u; SINX.kalit = document.getElementById("sinxKalit").value.trim(); SINX.ver = 0; SINX.xato = "";
+  try{ localStorage.setItem("ombor_sinx_url", u); localStorage.setItem("ombor_sinx_kalit", SINX.kalit); }catch(e){}
   sinxAvtoOzgardi();
   if(u) sinxHozir(false); else sinxHolatChiz();
 }
@@ -901,13 +1089,13 @@ function sinxAvtoOzgardi(){
 function sinxHozir(jim, qayta){
   if(!SINX.url || SINX.ishlayapti) return;
   SINX.ishlayapti = true; SINX.xato = ""; sinxHolatChiz();
-  fetch(SINX.url + "?t=" + nowT())
+  fetch(SINX.url + "?t=" + nowT() + (SINX.kalit ? "&kalit=" + encodeURIComponent(SINX.kalit) : ""))
     .then(function(r){ return r.json(); })
     .then(function(srv){
       if(!srv || (!srv.ok && !srv.data)) throw new Error("server javobi noto'g'ri");
       S = birlashtir(S, srv.data || {});
       return fetch(SINX.url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
-        body: JSON.stringify({ver: srv.ver, data: S})});
+        body: JSON.stringify({ver: srv.ver, kalit: SINX.kalit, data: S})});
     })
     .then(function(r){ return r.json(); })
     .then(function(j){
@@ -919,7 +1107,7 @@ function sinxHozir(jim, qayta){
       }
       SINX.ver = j.ver; SINX.oxirgi = soat(); SINX.ishlayapti = false;
       try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
-      sinxHolatChiz(); hammasi();
+      sinxHolatChiz(); hammasi(); if(!KIM) kirishHolat();
       if(!jim) alert("Sinxronlandi.");
     })
     .catch(function(e){
@@ -973,7 +1161,7 @@ function zaxiraOqi(e){
       var o = JSON.parse(rd.result);
       if(!o || !o.p){ alert("Fayl mos emas."); return; }
       if(!confirm("Zaxiradagi ma'lumot hozirgisining o'rnini egallaydi. Davom etamizmi?")) return;
-      S = {p:o.p||[], k:o.k||[], c:o.c||[], s:o.s||[], x:o.x||[], del:o.del||[], set:{kurs:(o.set&&o.set.kurs)||12600, t:nowT()}};
+      S = {p:o.p||[], k:o.k||[], c:o.c||[], s:o.s||[], x:o.x||[], u:o.u||S.u, del:o.del||[], set:{kurs:(o.set&&o.set.kurs)||12600, t:nowT()}};
       document.getElementById("kursInput").value = kurs();
       saqla(); hammasi(); alert("Ma'lumot tiklandi.");
     }catch(err){ alert("Faylni o'qib bo'lmadi."); }
@@ -983,7 +1171,7 @@ function zaxiraOqi(e){
 function hammasiniOchir(){
   if(!confirm("Hamma tovar va yozuvlar butunlay o'chiriladi. Ishonchingiz komilmi?")) return;
   if(!confirm("Oxirgi tasdiq: ma'lumotni qaytarib bo'lmaydi.")) return;
-  S = {p:[],k:[],c:[],s:[],x:[],del:[],set:{kurs:kurs(),t:nowT()}}; saqla(); hammasi();
+  S = {p:[],k:[],c:[],s:[],x:[],u:S.u,del:[],set:{kurs:kurs(),t:nowT()}}; saqla(); hammasi();
 }
 
 /* ---------- ishga tushirish ---------- */
@@ -1004,8 +1192,9 @@ document.getElementById("p_kurs").value = kurs();
 document.getElementById("kursIzoh").textContent = "· ombor qiymati va so'mdagi jami shu kurs bo'yicha ko'rsatiladi";
 document.getElementById("h_gacha").value = bugun();
 document.getElementById("h_dan").value = new Date().getFullYear()+"-01-01";
-try{ SINX.url = localStorage.getItem("ombor_sinx_url") || ""; }catch(e){}
+try{ SINX.url = localStorage.getItem("ombor_sinx_url") || ""; SINX.kalit = localStorage.getItem("ombor_sinx_kalit") || ""; }catch(e){}
 document.getElementById("sinxUrl").value = SINX.url;
+document.getElementById("sinxKalit").value = SINX.kalit;
 sinxHolatChiz();
 sinxAvtoOzgardi();
 if(SINX.url) setTimeout(function(){ sinxHozir(true); }, 800);
@@ -1014,23 +1203,19 @@ formHolat();
 hammasi();
 kHisob();
 pHisob();
+kirishHolat();
 
 /* ---------- ilova sifatida o'rnatish ---------- */
 var ORNAT = null;
 if("serviceWorker" in navigator){
-  window.addEventListener("load", function(){
-    navigator.serviceWorker.register("sw.js").catch(function(){});
-  });
+  window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
 }
 window.addEventListener("beforeinstallprompt", function(e){
   e.preventDefault(); ORNAT = e;
   document.getElementById("ornatBtn").style.display = "";
 });
 function ilovaOrnat(){
-  if(!ORNAT){
-    alert("Brauzer menyusidan \"Ekranga qo'shish\" (Add to Home screen) ni tanlang.");
-    return;
-  }
+  if(!ORNAT){ alert("Brauzer menyusidan \"Ekranga qo'shish\" (Add to Home screen) ni tanlang."); return; }
   ORNAT.prompt();
   ORNAT.userChoice.then(function(){ ORNAT = null; document.getElementById("ornatBtn").style.display = "none"; });
 }

@@ -1,5 +1,5 @@
 /* Ombor va savdo hisobi — offline ishlash uchun */
-var KESH = "ombor-savdo-v3";
+var KESH = "ombor-savdo-v4";
 var FAYLLAR = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable.png"];
 
 self.addEventListener("install", function(e){
