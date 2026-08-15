@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ombor va savdo hisobi</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#11291f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ombor">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --ink:#11291f; --ink2:#3c5147; --mute:#6d7d75;
+  --paper:#eef1ee; --card:#ffffff; --line:#d5ddd7;
+  --kirim:#2f6d8c; --chiqim:#a8402f; --sotuv:#2e7d5b; --oltin:#9a6b12;
+  --r:10px;
+  --ui:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --disp:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --num:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.45}
+.num,td.n,th.n,input[type=number]{font-family:var(--num);font-variant-numeric:tabular-nums}
+header{background:var(--ink);color:#eaf0ec;padding:14px 20px}
+.wrap{max-width:1180px;margin:0 auto}
+header h1{font-family:var(--disp);font-size:22px;margin:0;font-weight:600;letter-spacing:.2px}
+header p{margin:2px 0 0;font-size:13px;color:#9fb3a8}
+.kurspanel{background:#0a1c14;color:#cfe0d6;padding:8px 20px;font-size:14px}
+.kurspanel .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.kurspanel input{width:120px;padding:5px 8px;border:1px solid #2c4438;background:#12291f;color:#fff;border-radius:6px;font-family:var(--num)}
+.kurspanel small{color:#8fa89a}
+nav{background:var(--ink2);position:sticky;top:0;z-index:20;overflow-x:auto}
+nav .wrap{display:flex;gap:2px}
+nav button{background:none;border:0;color:#c8d6ce;padding:11px 16px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent}
+nav button:hover{color:#fff;background:rgba(255,255,255,.07)}
+nav button.on{color:#fff;border-bottom-color:var(--oltin);background:rgba(255,255,255,.1)}
+main{padding:20px}
+section{display:none}
+section.on{display:block}
+h2{font-family:var(--disp);font-size:19px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.grid{display:grid;gap:12px}
+.form{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:end}
+label{display:block;font-size:12px;color:var(--mute);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:7px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--ink2);outline-offset:1px}
+button.btn{background:var(--ink);color:#fff;border:0;border-radius:7px;padding:10px 16px;font:inherit;cursor:pointer}
+button.btn:hover{background:#0a1c14}
+button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+button.ghost:hover{background:#f1f4f2}
+button.x{background:none;border:0;color:#b3413a;cursor:pointer;font-size:17px;line-height:1;padding:2px 6px}
+button.x.ed{color:#2f6d8c;font-size:15px}
+button.ghost.btn{margin-left:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute);border-bottom:1px solid var(--line);padding:8px 8px}
+td{padding:8px;border-bottom:1px solid #edf1ee}
+tr:hover td{background:#f7faf8}
+td.n,th.n{text-align:right}
+.tbl-wrap{overflow-x:auto}
+.stats{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.stat{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ink2);border-radius:var(--r);padding:14px}
+.stat b{display:block;font-family:var(--num);font-size:22px;font-variant-numeric:tabular-nums;margin-top:4px}
+.stat span{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
+.stat i{display:block;font-style:normal;font-family:var(--num);font-size:13px;color:var(--mute);margin-top:2px}
+.s-kirim{border-left-color:var(--kirim)} .s-chiqim{border-left-color:var(--chiqim)}
+.s-sotuv{border-left-color:var(--sotuv)} .s-oltin{border-left-color:var(--oltin)}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:#eef2ef;color:var(--ink2)}
+.pill.past{background:#fdecea;color:#a8402f}
+.pill.yaxshi{background:#e8f4ee;color:#2e7d5b}
+.pill.som{background:#eaf0f7;color:#2f6d8c}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.bar .sp{flex:1}
+.msg{padding:10px 12px;border-radius:7px;background:#fdf6e3;border:1px solid #e8d9a8;color:#6b5310;font-size:14px;margin-bottom:12px}
+.pos{color:var(--sotuv)} .neg{color:var(--chiqim)}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.tot td{font-weight:700;border-top:2px solid var(--ink);background:#f4f7f5}
+.sub{font-size:12px;color:var(--mute)}
+@media(max-width:640px){main{padding:12px}.card{padding:12px}}
+@media print{nav,.kurspanel,.no-print,button{display:none!important}section{display:block!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Ombor va savdo hisobi</h1>
+  <p>Hisob dollarda yuritiladi · so'mdagi to'lovlar kurs bo'yicha o'giriladi</p>
+</div></header>
+
+<div class="kurspanel"><div class="wrap">
+  <b>Joriy kurs:</b> 1 USD =
+  <input id="kursInput" type="number" min="1" step="any" oninput="kursYangila()">
+  so'm
+  <small id="kursIzoh"></small>
+  <span class="sp" style="flex:1"></span>
+  <small id="sinxBadge"></small>
+  <button class="btn" id="ornatBtn" style="display:none;padding:4px 10px;font-size:13px" onclick="ilovaOrnat()">Ilovani o'rnatish</button>
+</div></div>
+
+<nav><div class="wrap">
+  <button data-t="dash" class="on">Boshqaruv</button>
+  <button data-t="tovar">Tovarlar</button>
+  <button data-t="kirim">Kirim</button>
+  <button data-t="chiqim">Chiqim</button>
+  <button data-t="sotuv">Sotuv</button>
+  <button data-t="pul">Pul chiqimi</button>
+  <button data-t="ombor">Ombor qoldig'i</button>
+  <button data-t="hisobot">Hisobot</button>
+  <button data-t="zaxira">Zaxira</button>
+  <button data-t="sinx">Sinxron</button>
+</div></nav>
+
+<main class="wrap">
+<p class="msg" id="tahrirBanner" style="display:none"></p>
+
+<section id="dash" class="on">
+  <h2>Umumiy holat</h2>
+  <div class="grid stats" id="dashStats"></div>
+  <div class="card">
+    <h2>Diqqat talab qiladi</h2>
+    <div id="ogoh"></div>
+  </div>
+  <div class="card">
+    <h2>Oxirgi amallar</h2>
+    <div class="tbl-wrap"><table id="oxirgi"></table></div>
+  </div>
+</section>
+
+<section id="tovar">
+  <h2>Tovar qo'shish</h2>
+  <div class="card">
+    <div class="grid form">
+      <div><label>Tovar nomi</label><input id="t_nom" placeholder="masalan: Sement M400"></div>
+      <div><label>Kategoriya</label><input id="t_kat" placeholder="Qurilish"></div>
+      <div><label>O'lchov birligi</label><input id="t_bir" value="dona"></div>
+      <div><label>Sotish narxi ($)</label><input id="t_narx" type="number" min="0" step="any" placeholder="0"></div>
+      <div><label>Eng kam qoldiq</label><input id="t_min" type="number" min="0" step="any" value="0"></div>
+      <div><button class="btn" id="btnTovar" onclick="tovarQosh()">Tovarni saqlash</button> <button class="btn ghost" id="bekorTovar" style="display:none" onclick="bekorQil()">Bekor qilish</button></div>
+    </div>
+    <p class="hint">Narxlar dollarda kiritiladi. Sotuvda so'mni tanlasangiz, joriy kurs bo'yicha avtomatik hisoblab beradi.</p>
+  </div>
+  <div class="card">
+    <div class="bar"><input id="t_qidir" placeholder="Tovar qidirish..." oninput="renderTovar()" style="max-width:280px"><span class="sp"></span><button class="ghost btn" onclick="csvTovar()">Excelga chiqarish</button></div>
+    <div class="tbl-wrap"><table id="tovarTbl"></table></div>
+  </div>
+</section>
+
+<section id="kirim">
+  <h2>Kirim — omborga tovar qabul qilish</h2>
+  <div class="card">
+    <div class="grid form">
+      <div><label>Sana</label><input id="k_sana" type="date"></div>
+      <div><label>Tovar</label><select id="k_tovar"></select></div>
+      <div><label>Miqdor</label><input id="k_miq" type="number" min="0" step="any" oninput="kHisob()"></div>
+      <div><label>Valyuta</label><select id="k_val" onchange="kHisob()"><option value="usd">USD ($)</option><option value="som">So'm</option></select></div>
+      <div><label>Kelish narxi (1 dona)</label><input id="k_narx" type="number" min="0" step="any" oninput="kHisob()"></div>
+      <div><label>Kurs (so'mda bo'lsa)</label><input id="k_kurs" type="number" min="1" step="any" oninput="kHisob()"></div>
+      <div><label>Yetkazib beruvchi</label><input id="k_tam" placeholder="Ta'minotchi"></div>
+      <div><label>Izoh</label><input id="k_izoh"></div>
+      <div><button class="btn" id="btnKirim" onclick="kirimQosh()">Kirimni yozish</button> <button class="btn ghost" id="bekorKirim" style="display:none" onclick="bekorQil()">Bekor qilish</button></div>
+    </div>
+    <p class="hint" id="k_hint"></p>
+  </div>
+  <div class="card">
+    <div class="bar"><b>Kirim daftari</b><span class="sp"></span><button class="ghost btn" onclick="csvLedger('k')">Excelga chiqarish</button></div>
+    <div class="tbl-wrap"><table id="kirimTbl"></table></div>
+  </div>
+</section>
+
+<section id="chiqim">
+  <h2>Chiqim — ombordan tovar chiqishi (sotuvdan tashqari)</h2>
+  <div class="card">
+    <div class="grid form">
+      <div><label>Sana</label><input id="c_sana" type="date"></div>
+      <div><label>Tovar</label><select id="c_tovar"></select></div>
+      <div><label>Miqdor</label><input id="c_miq" type="number" min="0" step="any"></div>
+      <div><label>Sabab</label><select id="c_sabab">
+        <option>Yaroqsiz / buzilgan</option><option>Ichki sarf</option>
+        <option>Ta'minotchiga qaytarildi</option><option>Kamomad</option><option>Boshqa</option>
+      </select></div>
+      <div><label>Izoh</label><input id="c_izoh"></div>
+      <div><button class="btn" id="btnChiqim" onclick="chiqimQosh()">Chiqimni yozish</button> <button class="btn ghost" id="bekorChiqim" style="display:none" onclick="bekorQil()">Bekor qilish</button></div>
+    </div>
+    <p class="hint">Chiqim qoldiqni kamaytiradi va tannarx ($) bo'yicha zarar sifatida hisobga olinadi.</p>
+  </div>
+  <div class="card">
+    <div class="bar"><b>Chiqim daftari</b><span class="sp"></span><button class="ghost btn" onclick="csvLedger('c')">Excelga chiqarish</button></div>
+    <div class="tbl-wrap"><table id="chiqimTbl"></table></div>
+  </div>
+</section>
+
+<section id="sotuv">
+  <h2>Sotuv — daromad</h2>
+  <div class="card">
+    <div class="grid form">
+      <div><label>Sana</label><input id="s_sana" type="date"></div>
+      <div><label>Tovar</label><select id="s_tovar" onchange="narxToldir()"></select></div>
+      <div><label>Miqdor</label><input id="s_miq" type="number" min="0" step="any" oninput="sHisob()"></div>
+      <div><label>To'lov valyutasi</label><select id="s_val" onchange="narxToldir()"><option value="usd">USD ($)</option><option value="som">So'm</option></select></div>
+      <div><label>Sotish narxi (1 dona)</label><input id="s_narx" type="number" min="0" step="any" oninput="sHisob()"></div>
+      <div><label>Kurs (so'mda bo'lsa)</label><input id="s_kurs" type="number" min="1" step="any" oninput="sHisob()"></div>
+      <div><label>Mijoz</label><input id="s_mijoz"></div>
+      <div><label>To'lov turi</label><select id="s_tolov"><option>Naqd</option><option>Karta</option><option>O'tkazma</option><option>Qarz</option></select></div>
+      <div><button class="btn" id="btnSotuv" onclick="sotuvQosh()">Sotuvni yozish</button> <button class="btn ghost" id="bekorSotuv" style="display:none" onclick="bekorQil()">Bekor qilish</button></div>
+    </div>
+    <p class="hint" id="s_hint"></p>
+  </div>
+  <div class="card">
+    <div class="bar"><b>Sotuv daftari</b><span class="sp"></span><button class="ghost btn" onclick="tannarxQayta()">Tannarxlarni qayta hisoblash</button><button class="ghost btn" onclick="csvLedger('s')">Excelga chiqarish</button></div>
+    <div class="tbl-wrap"><table id="sotuvTbl"></table></div>
+  </div>
+</section>
+
+<section id="pul">
+  <h2>Pul chiqimi va kassa</h2>
+  <div class="grid stats" id="kassaStats"></div>
+  <div class="card">
+    <div class="grid form">
+      <div><label>Sana</label><input id="p_sana" type="date"></div>
+      <div><label>Kimga berildi</label><input id="p_kim" placeholder="Ism yoki tashkilot"></div>
+      <div><label>Valyuta</label><select id="p_val" onchange="pHisob()"><option value="usd">USD ($)</option><option value="som">So'm</option></select></div>
+      <div><label>Summa</label><input id="p_sum" type="number" min="0" step="any" oninput="pHisob()"></div>
+      <div><label>Kurs (so'mda bo'lsa)</label><input id="p_kurs" type="number" min="1" step="any" oninput="pHisob()"></div>
+      <div><label>Maqsad</label><select id="p_turi" onchange="pTuriOzgardi()">
+        <option>Ish haqi</option><option>Ijara</option><option>Transport</option>
+        <option>Kommunal to'lov</option><option>Soliq / yig'im</option><option>Boshqa xarajat</option>
+        <option>Ta'minotchiga to'lov</option><option>Qarz berildi</option><option>Egasiga olindi</option>
+      </select></div>
+      <div><label>Foydadan ayirilsinmi</label><select id="p_foyda"><option value="ha">Ha — xarajat</option><option value="yoq">Yo'q — faqat kassadan chiqdi</option></select></div>
+      <div><label>Izoh</label><input id="p_izoh"></div>
+      <div><button class="btn" id="btnPul" onclick="pulQosh()">Pul chiqimini yozish</button> <button class="btn ghost" id="bekorPul" style="display:none" onclick="bekorQil()">Bekor qilish</button></div>
+    </div>
+    <p class="hint" id="p_hint"></p>
+  </div>
+  <div class="card">
+    <div class="bar"><b>Pul chiqimi daftari</b><span class="sp"></span><button class="ghost btn" onclick="csvPul()">Excelga chiqarish</button></div>
+    <div class="tbl-wrap"><table id="pulTbl"></table></div>
+  </div>
+</section>
+
+<section id="ombor">
+  <h2>Ombor qoldig'i</h2>
+  <div class="grid stats" id="omborStats"></div>
+  <div class="card">
+    <div class="bar"><span class="sp"></span><button class="ghost btn" onclick="csvOmbor()">Excelga chiqarish</button><button class="ghost btn" onclick="window.print()">Chop etish</button></div>
+    <div class="tbl-wrap"><table id="omborTbl"></table></div>
+  </div>
+</section>
+
+<section id="hisobot">
+  <h2>Daromad hisoboti</h2>
+  <div class="card">
+    <div class="bar">
+      <div><label>Boshlanish</label><input id="h_dan" type="date"></div>
+      <div><label>Tugash</label><input id="h_gacha" type="date"></div>
+      <div><button class="btn" onclick="renderHisobot()">Hisoblash</button></div>
+      <div><button class="ghost btn" onclick="davr('oy')">Shu oy</button></div>
+      <div><button class="ghost btn" onclick="davr('yil')">Shu yil</button></div>
+      <span class="sp"></span>
+      <div><button class="ghost btn" onclick="window.print()">Chop etish</button></div>
+    </div>
+    <div class="grid stats" id="hisobotStats"></div>
+  </div>
+  <div class="card">
+    <b>Pul harakati: valyuta bo'yicha</b>
+    <div class="tbl-wrap"><table id="valyutaTbl"></table></div>
+  </div>
+  <div class="card">
+    <b>Tovarlar kesimida</b>
+    <div class="tbl-wrap"><table id="hisobotTbl"></table></div>
+  </div>
+</section>
+
+<section id="zaxira">
+  <h2>Ma'lumotlarni saqlash</h2>
+  <div class="card">
+    <p id="saqlashHolat" class="msg"></p>
+    <div class="bar">
+      <button class="btn" onclick="zaxiraYukla()">Zaxira faylni yuklab olish</button>
+      <button class="ghost btn" onclick="document.getElementById('fayl').click()">Zaxiradan tiklash</button>
+      <input type="file" id="fayl" accept=".json" style="display:none" onchange="zaxiraOqi(event)">
+      <span class="sp"></span>
+      <button class="ghost btn" onclick="hammasiniOchir()" style="color:#a8402f">Hamma ma'lumotni o'chirish</button>
+    </div>
+    <p class="hint">Har hafta bir marta zaxira faylni yuklab olib saqlang. Fayl orqali ma'lumotni boshqa kompyuterga ko'chirasiz.</p>
+  </div>
+  <div class="card">
+    <b>Kurs haqida</b>
+    <p class="hint">Har bir so'mdagi savdo o'sha kundagi kurs bilan birga saqlanadi — keyin kurs o'zgarsa ham eski savdolar o'zgarmaydi. Yuqoridagi "Joriy kurs" faqat yangi yozuvlarga va ombor qiymatini so'mda ko'rsatishga ishlatiladi.</p>
+  </div>
+</section>
+
+<section id="sinx">
+  <h2>Bir nechta qurilmadan ishlash</h2>
+  <div class="card">
+    <p class="msg" id="sinxHolat">Sinxronizatsiya ulanmagan — ma'lumot faqat shu qurilmada.</p>
+    <div class="grid form">
+      <div style="grid-column:1/-1"><label>Server manzili (Apps Script Web App havolasi)</label><input id="sinxUrl" placeholder="https://script.google.com/macros/s/..../exec"></div>
+      <div><button class="btn" onclick="sinxSaqla()">Ulash va saqlash</button></div>
+      <div><button class="ghost btn" onclick="sinxHozir(false)">Hozir sinxronlash</button></div>
+      <div><label>Avtomatik</label><select id="sinxAvto" onchange="sinxAvtoOzgardi()"><option value="ha">Ha — har 25 soniyada</option><option value="yoq">Yo'q — qo'lda</option></select></div>
+      <div><button class="ghost btn" onclick="sinxUz()">Uzish</button></div>
+    </div>
+    <p class="hint">Har bir qurilmaga (kompyuter, telefon) shu faylni ochib, xuddi shu havolani qo'ying — hammasi bitta bazada ishlaydi.</p>
+  </div>
+  <div class="card">
+    <b>Qanday ishlaydi</b>
+    <p class="hint">Har bir yozuv o'zgartirilgan vaqti bilan saqlanadi. Sinxronda ikki tomondagi yozuvlar birlashtiriladi: bir xil yozuv ikki joyda o'zgargan bo'lsa, keyinroq o'zgartirilgani qoladi. O'chirilgan yozuv boshqa qurilmada ham o'chadi. Ya'ni ikki sotuvchi bir vaqtda ishlasa ham, yozuvlar yo'qolmaydi.</p>
+    <p class="hint">Internet uzilsa dastur ishlayveradi — yozuvlar shu qurilmada turadi va aloqa tiklanganda o'zi yuboriladi.</p>
+  </div>
+</section>
+
+</main>
+<script>
+/* ---------- ma'lumot ---------- */
+var KEY = "ombor_savdo_v2";
+var S = {p:[],k:[],c:[],s:[],x:[],del:[],set:{kurs:12600,t:0}};
+var TURLAR = ["p","k","c","s","x"];
+var SINX = {url:"", ver:0, ishlayapti:false, oxirgi:"", xato:"", taymer:null, kutish:null};
+function nowT(){ return Date.now(); }
+var xotira = false;
+
+function saqla(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); xotira = true; }
+  catch(e){ xotira = false; }
+  holatChiz();
+  if(SINX.url){
+    clearTimeout(SINX.kutish);
+    SINX.kutish = setTimeout(function(){ sinxHozir(true); }, 3000);
+  }
+}
+function oqi(){
+  try{
+    var d = localStorage.getItem(KEY) || localStorage.getItem("ombor_savdo_v1");
+    if(d){ var o = JSON.parse(d); S.p=o.p||[]; S.k=o.k||[]; S.c=o.c||[]; S.s=o.s||[]; S.x=o.x||[]; S.del=o.del||[]; if(o.set&&o.set.kurs) S.set.kurs=o.set.kurs; }
+    localStorage.setItem(KEY+"_test","1"); localStorage.removeItem(KEY+"_test"); xotira = true;
+  }catch(e){ xotira = false; }
+}
+function holatChiz(){
+  var el = document.getElementById("saqlashHolat");
+  if(!el) return;
+  el.textContent = xotira
+    ? "Ma'lumot shu brauzerda avtomatik saqlanmoqda. Ehtiyot uchun zaxira faylni ham yuklab oling."
+    : "Diqqat: bu oynada avtomatik saqlash ishlamayapti. Faylni kompyuterga yuklab olib oching, yoki chiqishdan oldin zaxira faylni saqlang.";
+}
+
+/* ---------- tahrirlash holati ---------- */
+var TAHRIR = {tur:null, id:null};
+var FORMS = {
+  p:{btn:"btnTovar", bekor:"bekorTovar", tab:"tovar", nomi:"Tovarni saqlash", sarlavha:"tovar"},
+  k:{btn:"btnKirim", bekor:"bekorKirim", tab:"kirim", nomi:"Kirimni yozish", sarlavha:"kirim yozuvi"},
+  c:{btn:"btnChiqim", bekor:"bekorChiqim", tab:"chiqim", nomi:"Chiqimni yozish", sarlavha:"chiqim yozuvi"},
+  s:{btn:"btnSotuv", bekor:"bekorSotuv", tab:"sotuv", nomi:"Sotuvni yozish", sarlavha:"sotuv yozuvi"},
+  x:{btn:"btnPul", bekor:"bekorPul", tab:"pul", nomi:"Pul chiqimini yozish", sarlavha:"pul chiqimi"}
+};
+function topId(tur, id){
+  var arr = tur === "p" ? S.p : S[tur];
+  for(var i=0;i<arr.length;i++) if(arr[i].id === id) return arr[i];
+  return null;
+}
+function formHolat(){
+  for(var t in FORMS){
+    var f = FORMS[t], on = TAHRIR.tur === t;
+    document.getElementById(f.btn).textContent = on ? "O'zgarishni saqlash" : f.nomi;
+    document.getElementById(f.bekor).style.display = on ? "" : "none";
+  }
+  var b = document.getElementById("tahrirBanner");
+  if(TAHRIR.tur){ b.style.display = ""; b.textContent = "Tahrirlash rejimi: " + FORMS[TAHRIR.tur].sarlavha + " o'zgartirilmoqda. Saqlasangiz eski yozuv yangilanadi."; }
+  else b.style.display = "none";
+}
+function bekorQil(){ TAHRIR = {tur:null, id:null}; formHolat(); }
+function tabGa(nom){
+  document.querySelectorAll("nav button").forEach(function(x){ x.classList.toggle("on", x.dataset.t === nom); });
+  document.querySelectorAll("main section").forEach(function(x){ x.classList.toggle("on", x.id === nom); });
+  window.scrollTo(0,0);
+}
+function tahrirla(tur, id){
+  var x = topId(tur, id);
+  if(!x){ alert("Yozuv topilmadi."); return; }
+  TAHRIR = {tur:tur, id:id};
+  if(tur === "p"){
+    document.getElementById("t_nom").value = x.nom;
+    document.getElementById("t_kat").value = x.kat || "";
+    document.getElementById("t_bir").value = x.bir || "dona";
+    document.getElementById("t_narx").value = x.narx || "";
+    document.getElementById("t_min").value = x.min || 0;
+  } else if(tur === "k"){
+    document.getElementById("k_sana").value = x.sana;
+    document.getElementById("k_tovar").value = x.pid;
+    document.getElementById("k_miq").value = x.miq;
+    document.getElementById("k_val").value = x.val || "usd";
+    document.getElementById("k_kurs").value = x.kurs || kurs();
+    document.getElementById("k_narx").value = (x.val === "som") ? (x.asl || n(x.narx)*n(x.kurs)) : x.narx;
+    document.getElementById("k_tam").value = x.tam || "";
+    document.getElementById("k_izoh").value = x.izoh || "";
+    kHisob();
+  } else if(tur === "c"){
+    document.getElementById("c_sana").value = x.sana;
+    document.getElementById("c_tovar").value = x.pid;
+    document.getElementById("c_miq").value = x.miq;
+    document.getElementById("c_sabab").value = x.sabab;
+    document.getElementById("c_izoh").value = x.izoh || "";
+  } else if(tur === "x"){
+    document.getElementById("p_sana").value = x.sana;
+    document.getElementById("p_kim").value = x.kim || "";
+    document.getElementById("p_val").value = x.val || "usd";
+    document.getElementById("p_kurs").value = x.kurs || kurs();
+    document.getElementById("p_sum").value = (x.val === "som") ? (x.asl || n(x.summa)*n(x.kurs)) : x.summa;
+    document.getElementById("p_turi").value = x.turi;
+    document.getElementById("p_foyda").value = x.foyda ? "ha" : "yoq";
+    document.getElementById("p_izoh").value = x.izoh || "";
+    pHisob();
+  } else {
+    document.getElementById("s_sana").value = x.sana;
+    document.getElementById("s_tovar").value = x.pid;
+    document.getElementById("s_miq").value = x.miq;
+    document.getElementById("s_val").value = x.val || "usd";
+    document.getElementById("s_kurs").value = x.kurs || kurs();
+    document.getElementById("s_narx").value = (x.val === "som") ? (x.asl || n(x.narx)*n(x.kurs)) : x.narx;
+    document.getElementById("s_mijoz").value = x.mijoz || "";
+    document.getElementById("s_tolov").value = x.tolov || "Naqd";
+    sHisob();
+  }
+  formHolat();
+  tabGa(FORMS[tur].tab);
+}
+function tannarxQayta(){
+  if(!confirm("Kirim narxlari o'zgargan bo'lsa, hamma sotuvlarning tannarxi va foydasi qaytadan hisoblanadi. Davom etamizmi?")) return;
+  S.s.forEach(function(x){ x.tan = tannarx(x.pid); x.t = nowT(); });
+  saqla(); hammasi();
+}
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function n(v){ var x = parseFloat(v); return isNaN(x) ? 0 : x; }
+function fmt(v){ return (Math.round(n(v)*100)/100).toLocaleString("ru-RU"); }
+function fmt0(v){ return Math.round(n(v)).toLocaleString("ru-RU"); }
+function usd(v){ return "$" + fmt(v); }
+function som(v){ return fmt0(v) + " so'm"; }
+function kurs(){ var k = n(S.set.kurs); return k > 0 ? k : 1; }
+function bugun(){ var d = new Date(); return d.toISOString().slice(0,10); }
+function esc(t){ return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function tovar(id){ for(var i=0;i<S.p.length;i++){ if(S.p[i].id===id) return S.p[i]; } return null; }
+function nomi(id){ var t = tovar(id); return t ? t.nom : "(o'chirilgan tovar)"; }
+
+function kursYangila(){
+  var v = n(document.getElementById("kursInput").value);
+  if(v > 0){ S.set.kurs = v; S.set.t = nowT(); saqla(); }
+  document.getElementById("kursIzoh").textContent = "· ombor qiymati va so'mdagi jami shu kurs bo'yicha ko'rsatiladi";
+  document.getElementById("k_kurs").value = kurs();
+  document.getElementById("s_kurs").value = kurs();
+  document.getElementById("p_kurs").value = kurs();
+  hammasi();
+}
+
+/* qoldiq va tannarx (hammasi dollarda) */
+function qoldiq(pid){
+  var q = 0, i;
+  for(i=0;i<S.k.length;i++) if(S.k[i].pid===pid) q += n(S.k[i].miq);
+  for(i=0;i<S.c.length;i++) if(S.c[i].pid===pid) q -= n(S.c[i].miq);
+  for(i=0;i<S.s.length;i++) if(S.s[i].pid===pid) q -= n(S.s[i].miq);
+  return q;
+}
+function tannarx(pid){
+  var m = 0, sm = 0;
+  for(var i=0;i<S.k.length;i++) if(S.k[i].pid===pid){ m += n(S.k[i].miq); sm += n(S.k[i].miq)*n(S.k[i].narx); }
+  return m > 0 ? sm/m : 0;
+}
+
+/* ---------- qo'shish ---------- */
+function tovarQosh(){
+  var nom = document.getElementById("t_nom").value.trim();
+  if(!nom){ alert("Tovar nomini yozing."); return; }
+  var ob = {nom:nom, kat:document.getElementById("t_kat").value.trim(),
+    bir:document.getElementById("t_bir").value.trim()||"dona",
+    narx:n(document.getElementById("t_narx").value), min:n(document.getElementById("t_min").value)};
+  ob.t = nowT();
+  if(TAHRIR.tur === "p"){ var e = topId("p", TAHRIR.id); if(e) for(var q in ob) e[q] = ob[q]; TAHRIR = {tur:null,id:null}; }
+  else { ob.id = uid(); S.p.push(ob); }
+  document.getElementById("t_nom").value=""; document.getElementById("t_narx").value="";
+  formHolat(); saqla(); hammasi();
+}
+function kHisob(){
+  var val = document.getElementById("k_val").value, miq = n(document.getElementById("k_miq").value);
+  var narx = n(document.getElementById("k_narx").value), kr = n(document.getElementById("k_kurs").value) || kurs();
+  var nUSD = val === "som" ? narx / kr : narx;
+  document.getElementById("k_hint").textContent = miq > 0 && narx > 0
+    ? "1 dona = " + usd(nUSD) + " (" + som(nUSD*kr) + ") · jami: " + usd(nUSD*miq) + " = " + som(nUSD*miq*kr)
+    : "So'mda kelgan tovar narxini so'mda yozing — dollarga o'zi o'giradi.";
+}
+function kirimQosh(){
+  var pid = document.getElementById("k_tovar").value;
+  var miq = n(document.getElementById("k_miq").value);
+  if(!pid){ alert("Avval tovar qo'shing."); return; }
+  if(miq<=0){ alert("Miqdorni yozing."); return; }
+  var val = document.getElementById("k_val").value;
+  var kr = n(document.getElementById("k_kurs").value) || kurs();
+  var narx = n(document.getElementById("k_narx").value);
+  var nUSD = val === "som" ? narx / kr : narx;
+  var ob = {sana:document.getElementById("k_sana").value||bugun(), pid:pid, miq:miq,
+    narx:nUSD, val:val, kurs:kr, asl:narx, tam:document.getElementById("k_tam").value.trim(),
+    izoh:document.getElementById("k_izoh").value.trim()};
+  ob.t = nowT();
+  if(TAHRIR.tur === "k"){ var e = topId("k", TAHRIR.id); if(e) for(var q in ob) e[q] = ob[q]; TAHRIR = {tur:null,id:null}; }
+  else { ob.id = uid(); S.k.push(ob); }
+  document.getElementById("k_miq").value=""; document.getElementById("k_izoh").value="";
+  formHolat(); saqla(); hammasi();
+}
+function chiqimQosh(){
+  var pid = document.getElementById("c_tovar").value;
+  var miq = n(document.getElementById("c_miq").value);
+  if(!pid){ alert("Avval tovar qo'shing."); return; }
+  if(miq<=0){ alert("Miqdorni yozing."); return; }
+  if(miq > qoldiq(pid) && !confirm("Omborda faqat " + fmt(qoldiq(pid)) + " qoldi. Baribir yozilsinmi?")) return;
+  var ob = {sana:document.getElementById("c_sana").value||bugun(), pid:pid, miq:miq,
+    sabab:document.getElementById("c_sabab").value, izoh:document.getElementById("c_izoh").value.trim()};
+  ob.t = nowT();
+  if(TAHRIR.tur === "c"){ var e = topId("c", TAHRIR.id); if(e) for(var q in ob) e[q] = ob[q]; TAHRIR = {tur:null,id:null}; }
+  else { ob.id = uid(); S.c.push(ob); }
+  document.getElementById("c_miq").value=""; document.getElementById("c_izoh").value="";
+  formHolat(); saqla(); hammasi();
+}
+function sHisob(){
+  var val = document.getElementById("s_val").value, miq = n(document.getElementById("s_miq").value);
+  var narx = n(document.getElementById("s_narx").value), kr = n(document.getElementById("s_kurs").value) || kurs();
+  var pid = document.getElementById("s_tovar").value, t = tovar(pid);
+  var nUSD = val === "som" ? narx / kr : narx;
+  var txt = "";
+  if(t) txt += "Qoldiq: " + fmt(qoldiq(t.id)) + " " + t.bir + " · tannarx: " + usd(tannarx(t.id)) + " · ";
+  if(miq > 0 && narx > 0){
+    txt += "olinadigan summa: " + (val === "som" ? som(nUSD*miq*kr) + " = " + usd(nUSD*miq) : usd(nUSD*miq) + " = " + som(nUSD*miq*kr));
+    if(t) txt += " · foyda: " + usd((nUSD - tannarx(t.id))*miq);
+  } else txt += "so'mda sotsangiz narxni so'mda yozing — dollarga o'zi o'giradi.";
+  document.getElementById("s_hint").textContent = txt;
+}
+function sotuvQosh(){
+  var pid = document.getElementById("s_tovar").value;
+  var miq = n(document.getElementById("s_miq").value);
+  if(!pid){ alert("Avval tovar qo'shing."); return; }
+  if(miq<=0){ alert("Miqdorni yozing."); return; }
+  if(miq > qoldiq(pid) && !confirm("Omborda faqat " + fmt(qoldiq(pid)) + " qoldi. Baribir sotildi deb yozilsinmi?")) return;
+  var val = document.getElementById("s_val").value;
+  var kr = n(document.getElementById("s_kurs").value) || kurs();
+  var narx = n(document.getElementById("s_narx").value);
+  var nUSD = val === "som" ? narx / kr : narx;
+  var eski = TAHRIR.tur === "s" ? topId("s", TAHRIR.id) : null;
+  var ob = {sana:document.getElementById("s_sana").value||bugun(), pid:pid, miq:miq,
+    narx:nUSD, val:val, kurs:kr, asl:narx,
+    tan:(eski && eski.pid === pid) ? n(eski.tan) : tannarx(pid),
+    mijoz:document.getElementById("s_mijoz").value.trim(), tolov:document.getElementById("s_tolov").value};
+  ob.t = nowT();
+  if(eski){ for(var q in ob) eski[q] = ob[q]; TAHRIR = {tur:null,id:null}; }
+  else { ob.id = uid(); S.s.push(ob); }
+  document.getElementById("s_miq").value=""; document.getElementById("s_mijoz").value="";
+  formHolat(); saqla(); hammasi();
+}
+function pTuriOzgardi(){
+  var t = document.getElementById("p_turi").value;
+  var kassaOnly = (t === "Ta'minotchiga to'lov" || t === "Qarz berildi" || t === "Egasiga olindi");
+  document.getElementById("p_foyda").value = kassaOnly ? "yoq" : "ha";
+  pHisob();
+}
+function pHisob(){
+  var val = document.getElementById("p_val").value;
+  var s = n(document.getElementById("p_sum").value);
+  var kr = n(document.getElementById("p_kurs").value) || kurs();
+  var sUSD = val === "som" ? s / kr : s;
+  document.getElementById("p_hint").textContent = s > 0
+    ? "Berilgan pul: " + (val === "som" ? som(s) + " = " + usd(sUSD) : usd(s) + " = " + som(s*kr))
+    : "Ish haqi, ijara, transport kabi to'lovlar foydadan ayiriladi. Ta'minotchiga to'lov, qarz berish va egasi olgan pul faqat kassadan chiqadi.";
+}
+function pulQosh(){
+  var s = n(document.getElementById("p_sum").value);
+  if(s <= 0){ alert("Summani yozing."); return; }
+  var val = document.getElementById("p_val").value;
+  var kr = n(document.getElementById("p_kurs").value) || kurs();
+  var ob = {sana:document.getElementById("p_sana").value||bugun(),
+    kim:document.getElementById("p_kim").value.trim(),
+    summa:(val === "som" ? s/kr : s), val:val, kurs:kr, asl:s,
+    turi:document.getElementById("p_turi").value,
+    foyda:document.getElementById("p_foyda").value === "ha",
+    izoh:document.getElementById("p_izoh").value.trim()};
+  ob.t = nowT();
+  if(TAHRIR.tur === "x"){ var e = topId("x", TAHRIR.id); if(e) for(var q in ob) e[q] = ob[q]; TAHRIR = {tur:null,id:null}; }
+  else { ob.id = uid(); S.x.push(ob); }
+  document.getElementById("p_sum").value=""; document.getElementById("p_izoh").value="";
+  formHolat(); saqla(); hammasi();
+}
+function kassa(dan, gacha){
+  function ich(sn){ return (!dan || sn>=dan) && (!gacha || sn<=gacha); }
+  var kirUsd=0, kirSom=0, chiUsd=0, chiSom=0, i;
+  for(i=0;i<S.s.length;i++){ var v = S.s[i];
+    if(!ich(v.sana) || v.tolov === "Qarz") continue;
+    var t = n(v.miq)*n(v.narx);
+    if(v.val === "som") kirSom += t*n(v.kurs); else kirUsd += t;
+  }
+  for(i=0;i<S.x.length;i++){ var w = S.x[i];
+    if(!ich(w.sana)) continue;
+    if(w.val === "som") chiSom += n(w.summa)*n(w.kurs); else chiUsd += n(w.summa);
+  }
+  return {kirUsd:kirUsd, kirSom:kirSom, chiUsd:chiUsd, chiSom:chiSom,
+    qUsd:kirUsd-chiUsd, qSom:kirSom-chiSom, jamiUsd:(kirUsd-chiUsd)+(kirSom-chiSom)/kurs()};
+}
+function renderPul(){
+  var h = '<tr><th>Sana</th><th>Kimga</th><th>Maqsad</th><th>To\'lov</th><th class="n">Summa ($)</th><th class="n">Berilgan summa</th><th>Hisob</th><th>Izoh</th><th></th></tr>';
+  var r = S.x.slice().sort(sanaTart), jami = 0, xarajat = 0;
+  if(!r.length) h += '<tr><td colspan="9">Pul chiqimi yozuvlari yo\'q.</td></tr>';
+  r.forEach(function(x){
+    jami += n(x.summa); if(x.foyda) xarajat += n(x.summa);
+    var berilgan = x.val === "som" ? som(n(x.summa)*n(x.kurs)) : usd(x.summa);
+    h += '<tr><td>'+esc(x.sana)+'</td><td><b>'+esc(x.kim)+'</b></td><td>'+esc(x.turi)+'</td><td>'+valPill(x)+
+      '</td><td class="n">'+fmt(x.summa)+'</td><td class="n">'+berilgan+
+      '</td><td>'+(x.foyda ? '<span class="pill">xarajat</span>' : '<span class="pill som">kassadan</span>')+
+      '</td><td>'+esc(x.izoh)+'</td><td class="n"><button class="x ed" onclick="tahrirla(\'x\',\''+x.id+'\')" title="Tahrirlash">&#9998;</button><button class="x" onclick="ochir(\'x\',\''+x.id+'\')" title="O\'chirish">&times;</button></td></tr>';
+  });
+  if(r.length) h += '<tr class="tot"><td colspan="4">Jami chiqarilgan pul (shundan xarajat: '+usd(xarajat)+')</td><td class="n">'+fmt(jami)+'</td><td colspan="4"></td></tr>';
+  document.getElementById("pulTbl").innerHTML = h;
+
+  var k = kassa("", "");
+  document.getElementById("kassaStats").innerHTML =
+    stat("Kassada dollar", usd(k.qUsd), k.qUsd>=0?"s-sotuv":"s-chiqim", "kirim " + usd(k.kirUsd) + " · chiqim " + usd(k.chiUsd)) +
+    stat("Kassada so'm", som(k.qSom), k.qSom>=0?"s-sotuv":"s-chiqim", "kirim " + som(k.kirSom) + " · chiqim " + som(k.chiSom)) +
+    stat("Jami (dollarda)", usd(k.jamiUsd), "s-oltin", som(k.jamiUsd*kurs())) +
+    stat("Chiqarilgan pul, jami", usd(jami), "s-chiqim", som(jami*kurs()));
+}
+function ochir(tur, id){
+  if(!confirm("Ushbu yozuv o'chirilsinmi?")) return;
+  S[tur] = S[tur].filter(function(x){ return x.id !== id; });
+  S.del.push({id:id, t:nowT()});
+  if(TAHRIR.tur === tur && TAHRIR.id === id) TAHRIR = {tur:null,id:null};
+  formHolat(); saqla(); hammasi();
+}
+function tovarOchir(id){
+  function f(x){ return x.pid === id; }
+  var bor = S.k.some(f) || S.c.some(f) || S.s.some(f);
+  if(bor && !confirm("Bu tovar bo'yicha yozuvlar bor. Tovar o'chirilsa, yozuvlar qoladi. Davom etamizmi?")) return;
+  if(!bor && !confirm("Tovar o'chirilsinmi?")) return;
+  S.p = S.p.filter(function(x){ return x.id !== id; });
+  S.del.push({id:id, t:nowT()});
+  if(TAHRIR.tur === "p" && TAHRIR.id === id) TAHRIR = {tur:null,id:null};
+  formHolat(); saqla(); hammasi();
+}
+function narxToldir(){
+  var t = tovar(document.getElementById("s_tovar").value);
+  var val = document.getElementById("s_val").value;
+  var kr = n(document.getElementById("s_kurs").value) || kurs();
+  if(t) document.getElementById("s_narx").value = t.narx ? (val === "som" ? Math.round(t.narx*kr) : t.narx) : "";
+  sHisob();
+}
+
+/* ---------- ro'yxatlar ---------- */
+function selectlarniToldir(){
+  var ids = ["k_tovar","c_tovar","s_tovar"];
+  for(var j=0;j<ids.length;j++){
+    var el = document.getElementById(ids[j]), eski = el.value, h = "";
+    for(var i=0;i<S.p.length;i++) h += '<option value="'+S.p[i].id+'">'+esc(S.p[i].nom)+'</option>';
+    el.innerHTML = h; if(eski) el.value = eski;
+  }
+}
+function valPill(x){
+  return x.val === "som"
+    ? '<span class="pill som">so\'m</span> <span class="sub">' + fmt0(x.asl) + " @ " + fmt0(x.kurs) + '</span>'
+    : '<span class="pill">USD</span>';
+}
+function renderTovar(){
+  var q = (document.getElementById("t_qidir").value||"").toLowerCase();
+  var h = '<tr><th>Tovar</th><th>Kategoriya</th><th>Birlik</th><th class="n">Sotish narxi ($)</th><th class="n">So\'mda</th><th class="n">Qoldiq</th><th class="n">Eng kam</th><th></th></tr>';
+  var r = S.p.filter(function(t){ return (t.nom+" "+t.kat).toLowerCase().indexOf(q) >= 0; });
+  if(!r.length) h += '<tr><td colspan="8">Hozircha tovar yo\'q. Yuqoridagi shakl orqali qo\'shing.</td></tr>';
+  r.forEach(function(t){
+    var qd = qoldiq(t.id);
+    h += '<tr><td><b>'+esc(t.nom)+'</b></td><td>'+esc(t.kat)+'</td><td>'+esc(t.bir)+'</td><td class="n">'+fmt(t.narx)+
+      '</td><td class="n">'+fmt0(t.narx*kurs())+'</td><td class="n"><span class="pill '+(qd<=t.min?"past":"yaxshi")+'">'+fmt(qd)+
+      '</span></td><td class="n">'+fmt(t.min)+
+      '</td><td class="n"><button class="x ed" onclick="tahrirla(\'p\',\''+t.id+'\')" title="Tahrirlash">&#9998;</button><button class="x" onclick="tovarOchir(\''+t.id+'\')" title="O\'chirish">&times;</button></td></tr>';
+  });
+  document.getElementById("tovarTbl").innerHTML = h;
+}
+function sanaTart(a,b){ return (b.sana||"").localeCompare(a.sana||"") || (b.id>a.id?1:-1); }
+
+function renderKirim(){
+  var h = '<tr><th>Sana</th><th>Tovar</th><th class="n">Miqdor</th><th>To\'lov</th><th class="n">Narx ($)</th><th class="n">Summa ($)</th><th class="n">Summa (so\'m)</th><th>Yetkazib beruvchi</th><th></th></tr>';
+  var r = S.k.slice().sort(sanaTart), jami = 0;
+  if(!r.length) h += '<tr><td colspan="9">Kirim yozuvlari yo\'q.</td></tr>';
+  r.forEach(function(x){
+    var s = n(x.miq)*n(x.narx); jami += s;
+    h += '<tr><td>'+esc(x.sana)+'</td><td>'+esc(nomi(x.pid))+'</td><td class="n">'+fmt(x.miq)+'</td><td>'+valPill(x)+
+      '</td><td class="n">'+fmt(x.narx)+'</td><td class="n">'+fmt(s)+'</td><td class="n">'+fmt0(s*(x.val==="som"?n(x.kurs):kurs()))+
+      '</td><td>'+esc(x.tam)+'</td><td class="n"><button class="x ed" onclick="tahrirla(\'k\',\''+x.id+'\')" title="Tahrirlash">&#9998;</button><button class="x" onclick="ochir(\'k\',\''+x.id+'\')" title="O\'chirish">&times;</button></td></tr>';
+  });
+  if(r.length) h += '<tr class="tot"><td colspan="5">Jami kirim summasi</td><td class="n">'+fmt(jami)+'</td><td class="n">'+fmt0(jami*kurs())+'</td><td colspan="2"></td></tr>';
+  document.getElementById("kirimTbl").innerHTML = h;
+}
+function renderChiqim(){
+  var h = '<tr><th>Sana</th><th>Tovar</th><th class="n">Miqdor</th><th>Sabab</th><th class="n">Zarar ($)</th><th class="n">Zarar (so\'m)</th><th>Izoh</th><th></th></tr>';
+  var r = S.c.slice().sort(sanaTart), jami = 0;
+  if(!r.length) h += '<tr><td colspan="8">Chiqim yozuvlari yo\'q.</td></tr>';
+  r.forEach(function(x){ var s = n(x.miq)*tannarx(x.pid); jami += s;
+    h += '<tr><td>'+esc(x.sana)+'</td><td>'+esc(nomi(x.pid))+'</td><td class="n">'+fmt(x.miq)+'</td><td>'+esc(x.sabab)+
+      '</td><td class="n">'+fmt(s)+'</td><td class="n">'+fmt0(s*kurs())+'</td><td>'+esc(x.izoh)+
+      '</td><td class="n"><button class="x ed" onclick="tahrirla(\'c\',\''+x.id+'\')" title="Tahrirlash">&#9998;</button><button class="x" onclick="ochir(\'c\',\''+x.id+'\')" title="O\'chirish">&times;</button></td></tr>';
+  });
+  if(r.length) h += '<tr class="tot"><td colspan="4">Jami zarar</td><td class="n">'+fmt(jami)+'</td><td class="n">'+fmt0(jami*kurs())+'</td><td colspan="2"></td></tr>';
+  document.getElementById("chiqimTbl").innerHTML = h;
+}
+function renderSotuv(){
+  var h = '<tr><th>Sana</th><th>Tovar</th><th class="n">Miqdor</th><th>To\'lov</th><th class="n">Narx ($)</th><th class="n">Tushum ($)</th><th class="n">Olingan summa</th><th class="n">Foyda ($)</th><th>Mijoz</th><th>Turi</th><th></th></tr>';
+  var r = S.s.slice().sort(sanaTart), t1 = 0, t2 = 0;
+  if(!r.length) h += '<tr><td colspan="11">Sotuv yozuvlari yo\'q.</td></tr>';
+  r.forEach(function(x){
+    var tush = n(x.miq)*n(x.narx), tan = n(x.miq)*n(x.tan), f = tush - tan; t1 += tush; t2 += f;
+    var olingan = x.val === "som" ? som(tush*n(x.kurs)) : usd(tush);
+    h += '<tr><td>'+esc(x.sana)+'</td><td>'+esc(nomi(x.pid))+'</td><td class="n">'+fmt(x.miq)+'</td><td>'+valPill(x)+
+      '</td><td class="n">'+fmt(x.narx)+'</td><td class="n">'+fmt(tush)+'</td><td class="n">'+olingan+
+      '</td><td class="n '+(f>=0?"pos":"neg")+'">'+fmt(f)+'</td><td>'+esc(x.mijoz)+'</td><td>'+esc(x.tolov)+
+      '</td><td class="n"><button class="x ed" onclick="tahrirla(\'s\',\''+x.id+'\')" title="Tahrirlash">&#9998;</button><button class="x" onclick="ochir(\'s\',\''+x.id+'\')" title="O\'chirish">&times;</button></td></tr>';
+  });
+  if(r.length) h += '<tr class="tot"><td colspan="5">Jami</td><td class="n">'+fmt(t1)+'</td><td></td><td class="n">'+fmt(t2)+'</td><td colspan="3"></td></tr>';
+  document.getElementById("sotuvTbl").innerHTML = h;
+}
+function renderOmbor(){
+  var h = '<tr><th>Tovar</th><th>Birlik</th><th class="n">Kirim</th><th class="n">Chiqim</th><th class="n">Sotilgan</th><th class="n">Qoldiq</th><th class="n">Tannarx ($)</th><th class="n">Qiymati ($)</th><th class="n">Qiymati (so\'m)</th></tr>';
+  var jamiQiymat = 0, jamiSotuv = 0;
+  S.p.forEach(function(t){
+    var ki=0,ch=0,so=0,i;
+    for(i=0;i<S.k.length;i++) if(S.k[i].pid===t.id) ki += n(S.k[i].miq);
+    for(i=0;i<S.c.length;i++) if(S.c[i].pid===t.id) ch += n(S.c[i].miq);
+    for(i=0;i<S.s.length;i++) if(S.s[i].pid===t.id) so += n(S.s[i].miq);
+    var qd = ki-ch-so, tn = tannarx(t.id), qiy = qd*tn; jamiQiymat += qiy;
+    h += '<tr><td><b>'+esc(t.nom)+'</b></td><td>'+esc(t.bir)+'</td><td class="n">'+fmt(ki)+'</td><td class="n">'+fmt(ch)+
+      '</td><td class="n">'+fmt(so)+'</td><td class="n"><span class="pill '+(qd<=t.min?"past":"yaxshi")+'">'+fmt(qd)+
+      '</span></td><td class="n">'+fmt(tn)+'</td><td class="n">'+fmt(qiy)+'</td><td class="n">'+fmt0(qiy*kurs())+'</td></tr>';
+  });
+  if(!S.p.length) h += '<tr><td colspan="9">Tovarlar qo\'shilmagan.</td></tr>';
+  else h += '<tr class="tot"><td colspan="7">Ombordagi tovar qiymati</td><td class="n">'+fmt(jamiQiymat)+'</td><td class="n">'+fmt0(jamiQiymat*kurs())+'</td></tr>';
+  document.getElementById("omborTbl").innerHTML = h;
+  for(var i=0;i<S.s.length;i++) jamiSotuv += n(S.s[i].miq)*n(S.s[i].narx);
+  document.getElementById("omborStats").innerHTML =
+    stat("Ombordagi tovar qiymati", usd(jamiQiymat), "s-oltin", som(jamiQiymat*kurs())) +
+    stat("Tovar turlari", fmt(S.p.length) + " ta", "", "") +
+    stat("Umumiy sotuv tushumi", usd(jamiSotuv), "s-sotuv", som(jamiSotuv*kurs()));
+}
+function stat(nomi, qiymat, cls, ost){
+  return '<div class="stat '+cls+'"><span>'+nomi+'</span><b>'+qiymat+'</b>'+(ost?'<i>'+ost+'</i>':'')+'</div>';
+}
+function davrHisob(dan, gacha){
+  function ich(s){ return (!dan || s>=dan) && (!gacha || s<=gacha); }
+  var tushum=0, tanx=0, chiqZarar=0, kirimSum=0, somNaqd=0, usdNaqd=0, xarajat=0, pulChiq=0, i;
+  for(i=0;i<S.s.length;i++) if(ich(S.s[i].sana)){
+    var x = S.s[i], t = n(x.miq)*n(x.narx);
+    tushum += t; tanx += n(x.miq)*n(x.tan);
+    if(x.val === "som") somNaqd += t*n(x.kurs); else usdNaqd += t;
+  }
+  for(i=0;i<S.c.length;i++) if(ich(S.c[i].sana)) chiqZarar += n(S.c[i].miq)*tannarx(S.c[i].pid);
+  for(i=0;i<S.k.length;i++) if(ich(S.k[i].sana)) kirimSum += n(S.k[i].miq)*n(S.k[i].narx);
+  for(i=0;i<S.x.length;i++) if(ich(S.x[i].sana)){ pulChiq += n(S.x[i].summa); if(S.x[i].foyda) xarajat += n(S.x[i].summa); }
+  return {tushum:tushum, tanx:tanx, yalpi:tushum-tanx, chiqim:chiqZarar,
+    xarajat:xarajat, pulChiq:pulChiq, sof:tushum-tanx-chiqZarar-xarajat,
+    kirim:kirimSum, somNaqd:somNaqd, usdNaqd:usdNaqd, ich:ich};
+}
+function davr(x){
+  var d = new Date();
+  var dan = x==="oy" ? d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-01" : d.getFullYear()+"-01-01";
+  document.getElementById("h_dan").value = dan;
+  document.getElementById("h_gacha").value = bugun();
+  renderHisobot();
+}
+function renderHisobot(){
+  var dan = document.getElementById("h_dan").value, gacha = document.getElementById("h_gacha").value;
+  var r = davrHisob(dan, gacha);
+  document.getElementById("hisobotStats").innerHTML =
+    stat("Sotuv tushumi (daromad)", usd(r.tushum), "s-sotuv", som(r.tushum*kurs())) +
+    stat("Sotilgan tovar tannarxi", usd(r.tanx), "", som(r.tanx*kurs())) +
+    stat("Yalpi foyda", usd(r.yalpi), "s-oltin", som(r.yalpi*kurs())) +
+    stat("Tovar chiqimi (zarar)", usd(r.chiqim), "s-chiqim", som(r.chiqim*kurs())) +
+    stat("Xarajatlar (ish haqi, ijara...)", usd(r.xarajat), "s-chiqim", som(r.xarajat*kurs())) +
+    stat("Sof foyda", usd(r.sof), r.sof>=0 ? "s-sotuv" : "s-chiqim", som(r.sof*kurs())) +
+    stat("Omborga kirim summasi", usd(r.kirim), "s-kirim", som(r.kirim*kurs())) +
+    stat("Kassadan chiqarilgan pul", usd(r.pulChiq), "", som(r.pulChiq*kurs()));
+
+  var kk = kassa(dan, gacha);
+  var vh = '<tr><th>Valyuta</th><th class="n">Kirgan pul</th><th class="n">Chiqarilgan pul</th><th class="n">Farqi</th></tr>';
+  vh += '<tr><td>Dollarda</td><td class="n">'+usd(kk.kirUsd)+'</td><td class="n">'+usd(kk.chiUsd)+'</td><td class="n '+(kk.qUsd>=0?"pos":"neg")+'">'+usd(kk.qUsd)+'</td></tr>';
+  vh += '<tr><td>So\'mda</td><td class="n">'+som(kk.kirSom)+'</td><td class="n">'+som(kk.chiSom)+'</td><td class="n '+(kk.qSom>=0?"pos":"neg")+'">'+som(kk.qSom)+'</td></tr>';
+  vh += '<tr class="tot"><td>Jami (dollarda)</td><td class="n">'+fmt(kk.kirUsd+kk.kirSom/kurs())+'</td><td class="n">'+fmt(kk.chiUsd+kk.chiSom/kurs())+'</td><td class="n">'+fmt(kk.jamiUsd)+'</td></tr>';
+  vh += '<tr><td colspan="4" class="sub">Qarzga sotilgan savdolar bu jadvalga kirmaydi — pul hali olinmagan.</td></tr>';
+  document.getElementById("valyutaTbl").innerHTML = vh;
+
+  var h = '<tr><th>Tovar</th><th class="n">Sotilgan</th><th class="n">Tushum ($)</th><th class="n">Tannarx ($)</th><th class="n">Foyda ($)</th><th class="n">Foyda (so\'m)</th><th class="n">Ustama %</th></tr>';
+  var qator = [];
+  S.p.forEach(function(t){
+    var m=0, tu=0, tn=0;
+    S.s.forEach(function(x){ if(x.pid===t.id && r.ich(x.sana)){ m += n(x.miq); tu += n(x.miq)*n(x.narx); tn += n(x.miq)*n(x.tan); } });
+    if(m>0) qator.push({nom:t.nom, m:m, tu:tu, tn:tn, f:tu-tn});
+  });
+  qator.sort(function(a,b){ return b.f-a.f; });
+  if(!qator.length) h += '<tr><td colspan="7">Bu davrda sotuv bo\'lmagan.</td></tr>';
+  qator.forEach(function(x){
+    h += '<tr><td>'+esc(x.nom)+'</td><td class="n">'+fmt(x.m)+'</td><td class="n">'+fmt(x.tu)+'</td><td class="n">'+fmt(x.tn)+
+      '</td><td class="n '+(x.f>=0?"pos":"neg")+'">'+fmt(x.f)+'</td><td class="n">'+fmt0(x.f*kurs())+
+      '</td><td class="n">'+(x.tn>0?fmt(x.f/x.tn*100)+"%":"—")+'</td></tr>';
+  });
+  document.getElementById("hisobotTbl").innerHTML = h;
+}
+function renderDash(){
+  var bugungi = davrHisob(bugun(), bugun());
+  var d = new Date(), oyBosh = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-01";
+  var oylik = davrHisob(oyBosh, bugun());
+  var qiymat = 0;
+  S.p.forEach(function(t){ qiymat += qoldiq(t.id)*tannarx(t.id); });
+  document.getElementById("dashStats").innerHTML =
+    stat("Bugungi tushum", usd(bugungi.tushum), "s-sotuv", som(bugungi.tushum*kurs())) +
+    stat("Bugungi sof foyda", usd(bugungi.sof), "s-oltin", som(bugungi.sof*kurs())) +
+    stat("Shu oydagi tushum", usd(oylik.tushum), "s-sotuv", som(oylik.tushum*kurs())) +
+    stat("Shu oydagi sof foyda", usd(oylik.sof), "s-oltin", som(oylik.sof*kurs())) +
+    stat("Ombordagi tovar qiymati", usd(qiymat), "s-kirim", som(qiymat*kurs())) +
+    stat("Shu oyda so'mda tushgan", som(oylik.somNaqd), "", "dollarda: " + usd(oylik.tushum - oylik.usdNaqd)) +
+    stat("Kassadagi pul (dollarda)", usd(kassa("","").jamiUsd), "s-oltin", usd(kassa("","").qUsd) + " + " + som(kassa("","").qSom)) +
+    stat("Shu oydagi xarajat", usd(oylik.xarajat), "s-chiqim", som(oylik.xarajat*kurs()));
+  var kam = S.p.filter(function(t){ return qoldiq(t.id) <= n(t.min); });
+  var qarz = S.s.filter(function(x){ return x.tolov === "Qarz"; });
+  var qsum = 0; qarz.forEach(function(x){ qsum += n(x.miq)*n(x.narx); });
+  var h = "";
+  if(kam.length) h += '<p class="msg">Qoldiq tugayapti: ' + kam.map(function(t){ return esc(t.nom)+" ("+fmt(qoldiq(t.id))+" "+esc(t.bir)+")"; }).join(", ") + '</p>';
+  if(qarz.length) h += '<p class="msg">Qarzga sotilgan: ' + qarz.length + ' ta savdo, jami ' + usd(qsum) + ' (' + som(qsum*kurs()) + ')</p>';
+  if(!h) h = '<p class="hint">Hozircha ogohlantirish yo\'q.</p>';
+  document.getElementById("ogoh").innerHTML = h;
+
+  var hep = [];
+  S.k.forEach(function(x){ hep.push({sana:x.sana, tur:"Kirim", nom:nomi(x.pid), miq:x.miq, sum:n(x.miq)*n(x.narx), val:x.val, kurs:x.kurs}); });
+  S.c.forEach(function(x){ hep.push({sana:x.sana, tur:"Chiqim", nom:nomi(x.pid), miq:x.miq, sum:n(x.miq)*tannarx(x.pid), val:"usd"}); });
+  S.s.forEach(function(x){ hep.push({sana:x.sana, tur:"Sotuv", nom:nomi(x.pid), miq:x.miq, sum:n(x.miq)*n(x.narx), val:x.val, kurs:x.kurs}); });
+  S.x.forEach(function(x){ hep.push({sana:x.sana, tur:"Pul chiqimi", nom:(x.kim||"—")+" · "+x.turi, miq:"", sum:n(x.summa), val:x.val, kurs:x.kurs}); });
+  hep.sort(function(a,b){ return (b.sana||"").localeCompare(a.sana||""); });
+  var t = '<tr><th>Sana</th><th>Amal</th><th>Tovar</th><th class="n">Miqdor</th><th class="n">Summa ($)</th><th class="n">To\'lov</th></tr>';
+  if(!hep.length) t += '<tr><td colspan="6">Hali yozuv yo\'q. "Tovarlar" bo\'limidan boshlang.</td></tr>';
+  hep.slice(0,12).forEach(function(x){
+    t += '<tr><td>'+esc(x.sana)+'</td><td><span class="pill">'+x.tur+'</span></td><td>'+esc(x.nom)+
+      '</td><td class="n">'+(x.miq===""?"—":fmt(x.miq))+'</td><td class="n">'+fmt(x.sum)+'</td><td class="n">'+
+      (x.val==="som" ? som(x.sum*n(x.kurs)) : "—")+'</td></tr>';
+  });
+  document.getElementById("oxirgi").innerHTML = t;
+}
+function hammasi(){ selectlarniToldir(); renderTovar(); renderKirim(); renderChiqim(); renderSotuv(); renderPul(); renderOmbor(); renderHisobot(); renderDash(); }
+
+/* ---------- sinxronizatsiya ---------- */
+function birlashtir(A, B){
+  var R = {}, dellar = {};
+  ((A.del||[]).concat(B.del||[])).forEach(function(d){
+    if(!dellar[d.id] || n(d.t) > n(dellar[d.id].t)) dellar[d.id] = d;
+  });
+  TURLAR.forEach(function(tur){
+    var m = {};
+    (A[tur]||[]).forEach(function(z){ if(z && z.id) m[z.id] = z; });
+    (B[tur]||[]).forEach(function(z){
+      if(!z || !z.id) return;
+      var e = m[z.id];
+      if(!e || n(z.t) > n(e.t)) m[z.id] = z;
+    });
+    R[tur] = Object.keys(m).map(function(q){ return m[q]; }).filter(function(z){
+      var d = dellar[z.id];
+      return !(d && n(d.t) >= n(z.t));
+    });
+  });
+  var chek = nowT() - 90*24*3600*1000;
+  R.del = Object.keys(dellar).map(function(q){ return dellar[q]; }).filter(function(d){ return n(d.t) > chek; });
+  var as = A.set || {}, bs = B.set || {};
+  R.set = n(bs.t) > n(as.t) ? {kurs:n(bs.kurs)||12600, t:n(bs.t)} : {kurs:n(as.kurs)||12600, t:n(as.t)};
+  return R;
+}
+function sinxHolatChiz(){
+  var el = document.getElementById("sinxHolat"), b = document.getElementById("sinxBadge");
+  if(!SINX.url){
+    el.textContent = "Sinxronizatsiya ulanmagan — ma'lumot faqat shu qurilmada saqlanmoqda.";
+    b.textContent = ""; return;
+  }
+  if(SINX.xato){ el.textContent = "Xatolik: " + SINX.xato + (SINX.oxirgi ? " · oxirgi muvaffaqiyatli: " + SINX.oxirgi : ""); b.textContent = "sinxron: xato"; return; }
+  el.textContent = SINX.ishlayapti ? "Sinxronlanmoqda..." : ("Ulangan. Oxirgi sinxron: " + (SINX.oxirgi || "hali yo'q"));
+  b.textContent = SINX.ishlayapti ? "sinxron..." : (SINX.oxirgi ? "sinxron " + SINX.oxirgi : "ulangan");
+}
+function soat(){ var d = new Date(); return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); }
+function sinxSaqla(){
+  var u = document.getElementById("sinxUrl").value.trim();
+  if(u && u.indexOf("http") !== 0){ alert("Havola https:// bilan boshlanishi kerak."); return; }
+  SINX.url = u; SINX.ver = 0; SINX.xato = "";
+  try{ localStorage.setItem("ombor_sinx_url", u); }catch(e){}
+  sinxAvtoOzgardi();
+  if(u) sinxHozir(false); else sinxHolatChiz();
+}
+function sinxUz(){
+  SINX.url = ""; document.getElementById("sinxUrl").value = "";
+  try{ localStorage.removeItem("ombor_sinx_url"); }catch(e){}
+  clearInterval(SINX.taymer); sinxHolatChiz();
+}
+function sinxAvtoOzgardi(){
+  clearInterval(SINX.taymer);
+  if(SINX.url && document.getElementById("sinxAvto").value === "ha")
+    SINX.taymer = setInterval(function(){ sinxHozir(true); }, 25000);
+}
+function sinxHozir(jim, qayta){
+  if(!SINX.url || SINX.ishlayapti) return;
+  SINX.ishlayapti = true; SINX.xato = ""; sinxHolatChiz();
+  fetch(SINX.url + "?t=" + nowT())
+    .then(function(r){ return r.json(); })
+    .then(function(srv){
+      if(!srv || (!srv.ok && !srv.data)) throw new Error("server javobi noto'g'ri");
+      S = birlashtir(S, srv.data || {});
+      return fetch(SINX.url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
+        body: JSON.stringify({ver: srv.ver, data: S})});
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if(j.conflict){
+        S = birlashtir(S, j.data || {});
+        SINX.ishlayapti = false;
+        if(!qayta) return sinxHozir(jim, true);
+        throw new Error("boshqa qurilma bir vaqtda yozdi, keyingi urinishda birlashadi");
+      }
+      SINX.ver = j.ver; SINX.oxirgi = soat(); SINX.ishlayapti = false;
+      try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+      sinxHolatChiz(); hammasi();
+      if(!jim) alert("Sinxronlandi.");
+    })
+    .catch(function(e){
+      SINX.ishlayapti = false; SINX.xato = String(e.message || e);
+      sinxHolatChiz();
+      if(!jim) alert("Sinxron bo'lmadi: " + SINX.xato + "\nHavolani va internetni tekshiring.");
+    });
+}
+
+/* ---------- eksport ---------- */
+function yuklab(nom, matn, tur){
+  var b = new Blob(["\ufeff"+matn], {type:(tur||"text/csv")+";charset=utf-8"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(b); a.download = nom; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function csv(rows){ return rows.map(function(r){ return r.map(function(c){ return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'; }).join(";"); }).join("\r\n"); }
+function csvTovar(){
+  var r = [["Tovar","Kategoriya","Birlik","Sotish narxi USD","Sotish narxi som","Qoldiq","Eng kam qoldiq"]];
+  S.p.forEach(function(t){ r.push([t.nom,t.kat,t.bir,t.narx,Math.round(t.narx*kurs()),qoldiq(t.id),t.min]); });
+  yuklab("tovarlar.csv", csv(r));
+}
+function csvOmbor(){
+  var r = [["Tovar","Birlik","Qoldiq","Tannarx USD","Qiymati USD","Qiymati som"]];
+  S.p.forEach(function(t){ var q=qoldiq(t.id), tn=tannarx(t.id); r.push([t.nom,t.bir,q,tn,q*tn,Math.round(q*tn*kurs())]); });
+  yuklab("ombor-qoldigi.csv", csv(r));
+}
+function csvLedger(tur){
+  var r, nom;
+  if(tur==="k"){ nom="kirim.csv"; r=[["Sana","Tovar","Miqdor","Valyuta","Asl narx","Kurs","Narx USD","Summa USD","Yetkazib beruvchi","Izoh"]];
+    S.k.forEach(function(x){ r.push([x.sana,nomi(x.pid),x.miq,x.val==="som"?"som":"USD",x.asl,x.kurs,x.narx,n(x.miq)*n(x.narx),x.tam,x.izoh]); }); }
+  else if(tur==="c"){ nom="chiqim.csv"; r=[["Sana","Tovar","Miqdor","Sabab","Zarar USD","Izoh"]];
+    S.c.forEach(function(x){ r.push([x.sana,nomi(x.pid),x.miq,x.sabab,n(x.miq)*tannarx(x.pid),x.izoh]); }); }
+  else { nom="sotuv.csv"; r=[["Sana","Tovar","Miqdor","Valyuta","Asl narx","Kurs","Narx USD","Tushum USD","Olingan summa","Tannarx USD","Foyda USD","Mijoz","To'lov turi"]];
+    S.s.forEach(function(x){ var tu=n(x.miq)*n(x.narx);
+      r.push([x.sana,nomi(x.pid),x.miq,x.val==="som"?"som":"USD",x.asl,x.kurs,x.narx,tu,
+        x.val==="som"?Math.round(tu*n(x.kurs)):tu,n(x.miq)*n(x.tan),tu-n(x.miq)*n(x.tan),x.mijoz,x.tolov]); }); }
+  yuklab(nom, csv(r));
+}
+function csvPul(){
+  var r = [["Sana","Kimga","Maqsad","Valyuta","Berilgan summa","Kurs","Summa USD","Hisob"]];
+  S.x.forEach(function(x){ r.push([x.sana,x.kim,x.turi,x.val==="som"?"som":"USD",x.asl,x.kurs,x.summa,x.foyda?"xarajat":"kassadan"]); });
+  yuklab("pul-chiqimi.csv", csv(r));
+}
+function zaxiraYukla(){ yuklab("ombor-zaxira-"+bugun()+".json", JSON.stringify(S), "application/json"); }
+function zaxiraOqi(e){
+  var f = e.target.files[0]; if(!f) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    try{
+      var o = JSON.parse(rd.result);
+      if(!o || !o.p){ alert("Fayl mos emas."); return; }
+      if(!confirm("Zaxiradagi ma'lumot hozirgisining o'rnini egallaydi. Davom etamizmi?")) return;
+      S = {p:o.p||[], k:o.k||[], c:o.c||[], s:o.s||[], x:o.x||[], del:o.del||[], set:{kurs:(o.set&&o.set.kurs)||12600, t:nowT()}};
+      document.getElementById("kursInput").value = kurs();
+      saqla(); hammasi(); alert("Ma'lumot tiklandi.");
+    }catch(err){ alert("Faylni o'qib bo'lmadi."); }
+  };
+  rd.readAsText(f); e.target.value = "";
+}
+function hammasiniOchir(){
+  if(!confirm("Hamma tovar va yozuvlar butunlay o'chiriladi. Ishonchingiz komilmi?")) return;
+  if(!confirm("Oxirgi tasdiq: ma'lumotni qaytarib bo'lmaydi.")) return;
+  S = {p:[],k:[],c:[],s:[],x:[],del:[],set:{kurs:kurs(),t:nowT()}}; saqla(); hammasi();
+}
+
+/* ---------- ishga tushirish ---------- */
+document.querySelectorAll("nav button").forEach(function(b){
+  b.onclick = function(){
+    document.querySelectorAll("nav button").forEach(function(x){ x.classList.remove("on"); });
+    document.querySelectorAll("main section").forEach(function(x){ x.classList.remove("on"); });
+    b.classList.add("on"); document.getElementById(b.dataset.t).classList.add("on");
+    window.scrollTo(0,0);
+  };
+});
+oqi();
+["k_sana","c_sana","s_sana","p_sana"].forEach(function(i){ document.getElementById(i).value = bugun(); });
+document.getElementById("kursInput").value = kurs();
+document.getElementById("k_kurs").value = kurs();
+document.getElementById("s_kurs").value = kurs();
+document.getElementById("p_kurs").value = kurs();
+document.getElementById("kursIzoh").textContent = "· ombor qiymati va so'mdagi jami shu kurs bo'yicha ko'rsatiladi";
+document.getElementById("h_gacha").value = bugun();
+document.getElementById("h_dan").value = new Date().getFullYear()+"-01-01";
+try{ SINX.url = localStorage.getItem("ombor_sinx_url") || ""; }catch(e){}
+document.getElementById("sinxUrl").value = SINX.url;
+sinxHolatChiz();
+sinxAvtoOzgardi();
+if(SINX.url) setTimeout(function(){ sinxHozir(true); }, 800);
+holatChiz();
+formHolat();
+hammasi();
+kHisob();
+pHisob();
+
+/* ---------- ilova sifatida o'rnatish ---------- */
+var ORNAT = null;
+if("serviceWorker" in navigator){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
+window.addEventListener("beforeinstallprompt", function(e){
+  e.preventDefault(); ORNAT = e;
+  document.getElementById("ornatBtn").style.display = "";
+});
+function ilovaOrnat(){
+  if(!ORNAT){
+    alert("Brauzer menyusidan \"Ekranga qo'shish\" (Add to Home screen) ni tanlang.");
+    return;
+  }
+  ORNAT.prompt();
+  ORNAT.userChoice.then(function(){ ORNAT = null; document.getElementById("ornatBtn").style.display = "none"; });
+}
+window.addEventListener("appinstalled", function(){ document.getElementById("ornatBtn").style.display = "none"; });
+</script>
+</body>
+</html>
